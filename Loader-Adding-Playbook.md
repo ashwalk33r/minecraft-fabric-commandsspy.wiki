@@ -1,0 +1,287 @@
+# Loader Adding Playbook
+
+## Overview
+
+This page records why Quilt Loader support was added to
+`minecraft-fabric-commandsspy`, and generalizes the process into a
+repeatable playbook for adding the *next* loader (NeoForge, LiteLoader,
+Forge, whatever comes next).
+
+- **Part 1** is loader-agnostic — read it first for any new loader,
+  before touching code.
+- **Part 2** is this repo's concrete implementation pattern — the
+  actual files, knobs, and naming conventions a new loader's support
+  should mirror.
+- **Part 3** is empirical pitfalls found only by actually running
+  things in real CI, not by reading docs.
+
+## Part 1 — the generic decision framework
+
+Before writing any code, answer these in order. Each answer changes the
+scope of everything downstream.
+
+### 1. Does the mod already work on the new loader, unmodified?
+
+Many loaders are forks or compatibility-layer-based: they can load a
+jar built for a *different* loader's metadata format without any
+change on the mod's side. Check:
+
+- Does the new loader ship a compatibility shim for the loader this mod
+  already targets? (Quilt Loader ships a Fabric-compat layer that reads
+  `fabric.mod.json` directly.)
+- Does the mod depend on that OTHER loader's higher-level API (not just
+  its raw loader), and does the new loader's compat layer cover that
+  API too, or only the raw loader?
+- Search the new loader's own "known incompatible mods" list (most
+  loaders with a compat story publish one) for mods with a similar
+  dependency profile (same API surface, same entrypoint style) to this
+  one — that's a strong signal, not a guarantee.
+
+If the mod already works unmodified, the "support" question is no
+longer "does it run" — it's "should we make an explicit, testable claim
+that it does." That's a much smaller project than a native integration,
+and the next question decides whether to even do that much.
+
+### 2. What does "supporting" the loader actually buy?
+
+Enumerate concretely, don't assume:
+
+- **Store badge accuracy** — can the distribution platform (Modrinth,
+  CurseForge, etc.) show a "supports X" tag truthfully without native
+  metadata, or does it require loader-specific metadata to auto-detect
+  compatibility?
+- **A verified claim vs. an assumed one** — "probably works because the
+  compat layer usually works" is not the same as "e2e-tested against a
+  real server boot of that loader." If the project's existing loader
+  support is e2e-verified (not just asserted in prose), matching that
+  rigor for the new loader is the honest bar to clear, per this
+  project's own precedent.
+- **Loader-exclusive APIs** — does the mod want anything the new loader
+  offers that its current loader doesn't? If not, this reason doesn't
+  apply and shouldn't be invented to justify extra work.
+- **Ecosystem health / maintenance status** — is the new loader's own
+  standard-library/API ecosystem still active, or has it been
+  deprecated (check loader's own "past projects"/changelog pages, not
+  just its marketing homepage)? A discontinued companion library
+  changes the cost-benefit a lot.
+
+Write the answer down before proposing any code. If the honest answer
+is "nothing beyond a badge," that bounds the whole project to metadata
++ verification, not a native rewrite.
+
+### 3. What's the technical shape of "native" support, if warranted?
+
+- **Metadata schema**: does the new loader require its own manifest
+  file (separate from the current one), or does it read the existing
+  one? If a new file is required, get the EXACT schema from the
+  loader's own spec/RFC — not a blog post — including which fields are
+  actually required vs. commonly-copied-but-optional. Verify by
+  building and inspecting the rendered file, not by trusting the
+  written schema alone (see Part 3 for why).
+- **Does the new manifest coexist with the old one in the same
+  artifact**, or does its presence change how the OLD loader treats the
+  jar? Verify from the OLD loader's own discovery source (does it even
+  notice a file it doesn't recognize?) and the NEW loader's discovery
+  source (does it prefer its own manifest and ignore the other, or try
+  to merge them?). Don't assume either direction.
+- **Build-time dependency vs. runtime-only claim**: does supporting the
+  new loader require compiling against a new loader-specific library
+  (a new Gradle/build dependency), or is it purely a declarative
+  metadata addition with zero new compile-time dependency? The latter
+  is far cheaper and should be preferred whenever the mod doesn't
+  actually consume the new loader's exclusive APIs.
+- **Version/floor semantics**: does the new loader publish its own
+  compatibility matrix (which of ITS versions work with which game
+  versions), independent of the current loader's matrix? Never assume
+  the new loader's floor per game-version-era is identical to the old
+  loader's — verify empirically per era, the same way the existing
+  loader's floors were originally pinned.
+
+### 4. What does verifying it in CI actually require?
+
+- Can the existing test/e2e harness boot a real server under the new
+  loader, or does the new loader need its own install/launch mechanism
+  (its own installer tool, its own launch-jar format, its own
+  fetch/mirror API)? Get this from the loader's own installer source or
+  docs, and prototype the exact CLI invocation manually before wiring
+  it into any script.
+- Does the new loader's install tooling have its OWN runtime
+  requirement (e.g. needs a newer JVM to run the installer) that
+  differs from the JVM the mod itself needs to run under for some
+  version bands? If so, the install step may need to run somewhere
+  OTHER than inside the same container that boots the game server —
+  see Part 2's "host-side install" pattern, which exists specifically
+  to solve this class of problem generically, not just for one loader.
+- Is the new loader's launch artifact a **fat jar** (self-contained) or
+  a **thin jar** (a manifest `Class-Path` pointing at sibling files)? Do
+  not assume — inspect the actual installer output's `MANIFEST.MF`.
+  Getting this wrong silently breaks the boot with a
+  `Could not find or load main class` error that looks like a metadata
+  problem but isn't.
+- What's the actual added CI cost (job count, wall-clock) of testing
+  every currently-supported version on the new loader too? If the
+  project already has a version × Java-floor matrix, the honest way to
+  add a loader is as an **orthogonal axis** crossed into the existing
+  matrix — not a hand-maintained parallel matrix that WILL drift from
+  the original one. See Part 2 for exactly how this repo does that
+  without touching its matrix-generation source of truth.
+
+### 5. Decide the scope, and say so explicitly
+
+Three viable scopes, roughly in order of cost:
+
+1. **Documentation only** — one paragraph noting the compat-layer claim
+   with citations, no code change, no CI change. Appropriate when the
+   answer to §2 is "nothing beyond a mention" and the mod has no
+   loader-specific risk profile.
+2. **Metadata + one-off manual verification** — add the native manifest
+   if the platform badge genuinely needs it, smoke-test once manually,
+   document the result. No permanent CI addition.
+3. **Metadata + full CI verification, matching the existing loader's
+   coverage** — the rigorous option: every currently-supported version
+   gets a real boot under the new loader in CI, same as the existing
+   loader. This is the right choice when the project's own culture
+   already treats "supported" as "CI-proven" for its existing loader
+   (check: does the existing loader's support come from real e2e
+   assertions, or from an unverified claim in a table? Match that bar,
+   don't invent a lower one for the new loader).
+
+Whichever is chosen, write it down as a short design note before
+touching code, and get it reviewed (by a human, or — if operating
+autonomously — by an independent research/decision pass) before
+committing to the CI-cost implications of option 3.
+
+### 6. Expect and handle a genuine upstream gap
+
+Real loaders have real, sometimes silent, version-specific bugs or
+limitations that no amount of reading fixes — only running the actual
+thing surfaces them. When one is found:
+
+- **Characterize it precisely**: which versions, which symptom, does it
+  crash or fail silently, what's the actual user-visible impact (not
+  just the log-line difference)?
+- **Rule out a fix first**: check the loader's own issue tracker and
+  changelog across several of its versions for the specific code path
+  involved (not just the feature name) before concluding it's
+  unfixable. Diff the relevant source across loader versions if
+  possible — a byte-identical code path across many releases is strong
+  evidence the defect isn't loader-version-selectable.
+- **Don't hide it, and don't silently exclude the affected versions
+  from testing either** — both are dishonest in opposite directions. If
+  the user-visible function is unaffected (verify this specifically,
+  don't assume), keep the affected versions in the verification matrix
+  and assert the SPECIFIC gap as an expected condition, not a masked
+  pass. That way CI stays a real, verifiable signal in both directions:
+  it fails loudly if the gap ever appears where it shouldn't, and it
+  fails loudly again the day upstream fixes it and the assertion
+  becomes stale.
+- Document the gap where the version/compatibility matrix already
+  lives, with the evidence trail (what was tested, what was ruled out,
+  links to any upstream issue if one exists or was filed).
+
+## Part 2 — this repo's concrete pattern (mirror this for the next loader)
+
+Quilt Loader was added as a case study; here is exactly what touched
+what, so the next loader's support can follow the same shape.
+
+**Metadata** (`src/main/resources/<loader>.mod.json` or equivalent):
+- One shared template file, rendered per era via Gradle `processResources`
+  `filesMatching(...) { expand ... }`, exactly like the existing
+  `fabric.mod.json` handling in `build.gradle`. Reuses the SAME
+  `minecraft_range_<suffix>`/`java_range_<suffix>` properties already
+  computed for the existing loader; only a `<loader>_loader_range_<suffix>`
+  property was newly needed per era in `gradle.properties`.
+- No new Gradle *dependency* was added — the mod doesn't compile against
+  the new loader's libraries, only declares runtime compatibility in the
+  metadata file. Keep it that way unless the mod actually consumes the
+  new loader's exclusive APIs (see Part 1 §3).
+- Verify the rendered output by building all targets and unzipping the
+  jar to inspect the actual `<loader>.mod.json` — never trust the
+  template alone (a schema detail was wrong on paper and only caught
+  this way; see Part 3).
+
+**Loader as an axis, not a fork of the harness**:
+- `Makefile`: one `LOADER ?= fabric`-style variable, validated, threaded
+  through the existing version/Java-override knobs (mirrored into the
+  result/log-file key construction so runs never collide across
+  loaders), defaulting to the ALREADY-existing loader so nothing about
+  current behavior changes when the variable is left unset.
+- `scripts/e2e-run-one.sh` / `scripts/e2e-entrypoint.sh`: a single
+  `LOADER` env var branches the jar-fetch/install/launch logic; every
+  other assertion (console/RCON/player command logging, era-specific
+  literals) is loader-agnostic and untouched.
+- `tools/gen_matrix.go` (the version/band matrix generator) was
+  deliberately left untouched — the loader axis does not belong in
+  band/version generation. It's crossed in purely at the CI-workflow
+  level (see next point), so the matrix generator's already-heavily
+  -pinned tests never need to know a second loader exists.
+- **CI job-group visibility**: give each loader its own workflow-level
+  input to the reusable stage workflow (`loader:` as a
+  `workflow_call` input, not a `strategy.matrix` dimension inside it),
+  and call that reusable workflow TWICE per band (`<band>-fabric`,
+  `<band>-quilt`) from the top-level workflow. This makes each loader
+  render as its own separate, collapsible job group in the Actions UI
+  instead of interleaving both loaders' rows inside one shared group —
+  worth the mechanical duplication of `needs:` chains for the
+  legibility win. Each band's `needs:` list must include BOTH loader
+  variants of every prior band, so stage ordering still holds across
+  loaders; the two loader variants of the *same* band have no
+  dependency on each other and run fully in parallel.
+- **Host-side install, not in-container**: when the new loader's own
+  install tooling needs a JVM newer than what some server-under-test
+  containers ship, run that install step from the *host* orchestration
+  script (a disposable one-off container pinned to whatever JVM the
+  installer needs), populate the SAME host-side cache directory the
+  existing loader's fetch path already uses (one cache-key segment
+  added), and bind-mount the result read-only into the actual
+  server-under-test container. The server container itself then only
+  ever *copies* pre-installed files — it never runs the installer and
+  never needs a second JVM bundled into its image. This generalizes
+  directly to any future loader with the same JVM-mismatch problem.
+
+**Docs**: the version/compatibility matrix doc gained one section per
+loader (floors, any known gap, citation trail); the e2e-harness doc
+gained one section describing that loader's specific fetch/install
+mechanism as a sibling to the existing one; the CI doc's staged-matrix
+description got the loader-axis note; the top-level compatibility table
+gained one column.
+
+## Part 3 — pitfalls only real execution surfaces (check these for the next loader too)
+
+- **A schema field described as required online may have a silent
+  fallback if omitted — that fallback can be a hard load failure, not a
+  warning.** Always confirm required fields against the loader's own
+  parser source or an accepted spec document, not secondary sources,
+  and always build-and-inspect the rendered artifact.
+- **"Fat jar" is not a safe default assumption for an installer's launch
+  artifact.** A thin jar with a manifest `Class-Path` pointing at a
+  sibling `libraries/` directory looks identical to a fat jar until you
+  actually try to launch it standalone (copying only the launch jar,
+  without its sibling directory, fails with a *"Could not find or load
+  main class"* error that reads like a metadata/entrypoint bug, not a
+  missing-files bug). Always carry the WHOLE installer output tree, not
+  just the top-level jar(s), unless you've confirmed by inspecting the
+  manifest that it's genuinely self-contained.
+- **A container run without explicit host-user mapping can silently
+  work in a local Docker Desktop environment and silently break on a
+  real Linux CI runner**, because Desktop's bind-mount layer often
+  papers over root-vs-host-user ownership in ways a native Linux daemon
+  does not. If a script later tries to clean up (`rm -rf`) files a
+  container wrote into a bind mount, and that container ran without a
+  `--user <uid>:<gid>` mapping, expect a `Permission denied` under
+  `set -e` that kills the whole script — and expect it to pass every
+  local test and only appear once real CI runs it. Map the user
+  explicitly on every one-off container that writes into a host bind
+  mount, as a default habit, not just when something breaks.
+- **A loader's entrypoint-invocation mechanism can have a genuine,
+  version-range-specific, completely silent gap** (no crash, no
+  exception, just a callback that never fires) that is orthogonal to
+  whether the mod's other injection mechanisms (e.g. bytecode-level
+  hooks) work fine on the same versions. Don't assume "it boots and the
+  main feature works" implies "every declared entrypoint fired" — check
+  each category of loader-mediated behavior independently across the
+  full version range before declaring support complete.
+- **When main-branch state moves during a long-running task** (someone
+  else merges related work while you're mid-implementation), rebase
+  onto the moved target rather than pushing a stale base — check
+  `git log <local-branch>..origin/main` before opening a PR, not after.
