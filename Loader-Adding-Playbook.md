@@ -213,20 +213,34 @@ what, so the next loader's support can follow the same shape.
 - `tools/gen_matrix.go` (the version/band matrix generator) was
   deliberately left untouched — the loader axis does not belong in
   band/version generation. It's crossed in purely at the CI-workflow
-  level (see next point), so the matrix generator's already-heavily
-  -pinned tests never need to know a second loader exists.
+  level (see next point). One caveat since the single-workflow
+  restructure: `tools/gen_matrix_test.go` pins TOTAL_JOBS with
+  loader-aware arithmetic (2 caller jobs per fabric-band pair — one
+  `-fabric`, one `-quilt` — 1 per single-loader forge pair, plus the
+  fixed jobs), so adding a loader or a fixed job means bumping those
+  pinned constants, even though band generation itself stays
+  loader-free.
 - **CI job-group visibility**: give each loader its own workflow-level
   input to the reusable stage workflow (`loader:` as a
   `workflow_call` input, not a `strategy.matrix` dimension inside it),
   and call that reusable workflow TWICE per band (`<band>-fabric`,
-  `<band>-quilt`) from the top-level workflow. This makes each loader
+  `<band>-quilt`) from the top-level workflow (now the single
+  `.github/workflows/ci.yml`, which absorbed the old build workflow).
+  This makes each loader
   render as its own separate, collapsible job group in the Actions UI
   instead of interleaving both loaders' rows inside one shared group —
   worth the mechanical duplication of `needs:` chains for the
   legibility win. Each band's `needs:` list must include BOTH loader
   variants of every prior band, so stage ordering still holds across
   loaders; the two loader variants of the *same* band have no
-  dependency on each other and run fully in parallel.
+  dependency on each other and run fully in parallel. Since the
+  single-workflow restructure, that same `needs:` list also carries
+  `contracts` (band outputs are read from
+  `needs.contracts.outputs.*`) and every single-jar build job
+  directly — a new loader's stage jobs must copy the full list, and a
+  new *build* job must additionally be added to the "Build" aggregator
+  job's `needs:` (main's required status check) and export
+  `artifact-url` as a job output for its grouped log.
 - **Host-side install, not in-container**: when the new loader's own
   install tooling needs a JVM newer than what some server-under-test
   containers ship, run that install step from the *host* orchestration
