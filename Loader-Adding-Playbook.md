@@ -4,8 +4,15 @@
 
 This page records why Quilt Loader support was added to
 `minecraft-fabric-commandsspy`, and generalizes the process into a
-repeatable playbook for adding the *next* loader (NeoForge, LiteLoader,
-Forge, whatever comes next).
+repeatable playbook for adding the *next* loader.
+
+Since it was written the playbook has been run twice more: **Forge**
+(four jars, Minecraft 1.14–26.2) and **NeoForge** (one band jar,
+1.20.2–26.2) both shipped, so the mod now supports four loaders. See
+[Loader Coverage Gaps](Loader-Coverage-Gaps) for what each covers. The
+Quilt walkthrough below is still the worked example, and Part 1 still
+applies to whatever comes next (Babric/BTA, Ornithe/Legacy Fabric, a
+Java agent).
 
 - **Part 1** is loader-agnostic — read it first for any new loader,
   before touching code.
@@ -219,7 +226,13 @@ what, so the next loader's support can follow the same shape.
   `-fabric`, one `-quilt` — 1 per single-loader forge pair, plus the
   fixed jobs), so adding a loader or a fixed job means bumping those
   pinned constants, even though band generation itself stays
-  loader-free.
+  loader-free. **This held for Quilt but did not survive Forge and
+  NeoForge:** both need version lists the Fabric bands cannot express
+  (Forge's four mapping/EventBus eras, NeoForge's 1.20.2 floor), so
+  `gen_matrix.go` now emits loader-specific bands of its own
+  (`forge_*`, `neo_java17/21/25`). The rule that generalizes: a loader
+  that rides the existing jars stays out of band generation; a loader
+  with its own jars and its own version boundaries has to enter it.
 - **CI job-group visibility**: give each loader its own workflow-level
   input to the reusable stage workflow (`loader:` as a
   `workflow_call` input, not a `strategy.matrix` dimension inside it),

@@ -2,11 +2,21 @@
 
 ## Overview
 
-CommandsSpy is a server-side command auditing/telemetry mod, currently
-built for Fabric and Quilt. This page evaluates other mod-loader
-ecosystems as candidates for the *next* loader to support, judged on
-technical viability (can a command-interception hook even be built)
-and server-side popularity (is anyone running it).
+CommandsSpy is a server-side command auditing/telemetry mod. This page
+evaluates mod-loader ecosystems as candidates for the *next* loader to
+support, judged on technical viability (can a command-interception hook
+even be built) and server-side popularity (is anyone running it).
+
+> **Status update.** This page was written when the mod shipped on
+> Fabric and Quilt only, and its top recommendation was
+> "NeoForge and Forge — largest addressable audience". **That
+> recommendation has been acted on: both now ship.** The mod supports
+> four loaders — Fabric, Quilt, Forge (four jars, Minecraft 1.14–26.2)
+> and NeoForge (one band jar, 1.20.2–26.2). See
+> [Loader Coverage Gaps](Loader-Coverage-Gaps) for what each loader
+> covers and what is still missing. The remaining candidates below —
+> Babric/BTA, Ornithe/Legacy Fabric, and the Java-agent approach — are
+> untouched and still open questions.
 
 > **A note on sourcing.** This page carries forward citation markers
 > (`[n]`) from the research pass that produced it, resolving to the
@@ -155,9 +165,10 @@ audience; Babric/Ornithe communities lean Modrinth/GitHub instead.
 
 ## Recommended priority order
 
-1. **NeoForge (1.20.2+) and Forge (1.20.1 / 1.12.2)** — largest addressable
-   server base, well-documented `CommandEvent` hook, existing but thin
-   competition.
+1. ~~**NeoForge (1.20.2+) and Forge (1.20.1 / 1.12.2)**~~ — **done.** Largest
+   addressable server base, well-documented `CommandEvent` hook, existing but
+   thin competition. Both shipped: Forge covers Minecraft 1.14–26.2 across four
+   jars, NeoForge covers 1.20.2–26.2 in a single band jar.
 2. **Babric / BTA** — smaller absolute market, but zero existing
    command-auditing competition and a technically straightforward
    Mixin-based port.
