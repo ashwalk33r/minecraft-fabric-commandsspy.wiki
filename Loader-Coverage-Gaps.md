@@ -8,6 +8,30 @@ supported, and how strongly, is recorded once in
 [Supported Versions](Supported-Versions). This page explains the shape that
 page reports.
 
+## Two different things get called a gap
+
+Read this before the table. "Not supported" splits in two, and only the first
+kind is a boundary this page explains:
+
+| | Meaning | Where it is recorded |
+|---|---|---|
+| **No jar reaches it** | No declared `minecraft_range_*` covers the version. It is outside the product. | The table below |
+| **Declared but never booted** | A jar declares the version, and no CI leg has ever run it. It is inside the product and unproven. | [Supported Versions → Tier 3](Supported-Versions#tier-3--declared-but-never-booted) |
+
+The second kind is larger than the first: **68 (loader, version) pairs sit
+inside a declared range and are booted by no CI event** — 19 Fabric, 19 Quilt,
+15 Forge, 15 NeoForge — against the five boundary rows in the table below.
+Seven of the NeoForge 15 are stable, non-beta lines.
+
+An earlier revision of this page listed NeoForge's gaps as "none within
+NeoForge's own range". Read as a boundary statement that was true; read as a
+coverage statement, which is how a NeoForge user will read it, it was wrong. The
+table below therefore states boundaries only, and defers every coverage question
+to the reference page.
+
+CI *samples* each declared range rather than enumerating it, so a version being
+in-range and absent from a boot table means untested, not broken.
+
 ## Why each boundary exists
 
 | Loader | Version(s) | Why | Chance to change |
@@ -128,8 +152,14 @@ delivered in
 - `docs/version-matrix.md` in the repository — per-version boot tables, crash
   signatures, `javap` evidence, and the routing tables' rationale.
 
-CI *samples* each declared range rather than enumerating it, so a version being
-in-range and absent from a boot table means untested, not broken.
+The sampling rule and its cost are stated at the top of this page;
 [Supported Versions → Tier 3](Supported-Versions#tier-3--declared-but-never-booted)
-lists exactly which versions that is, and
-`make e2e VERSIONS=... LOADER=...` runs any of them by hand.
+lists exactly which versions go unbooted, notes that the denominator itself is
+an open question (issue
+[#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59)),
+and gives the commands to regenerate every count. `make e2e VERSIONS=...
+LOADER=...` runs any of them by hand.
+
+This wiki is a separate git repository with no CI attached, so no check can fail
+when a number here drifts from the code. Prefer the reference page's commands
+over any figure quoted in prose — including in this paragraph.

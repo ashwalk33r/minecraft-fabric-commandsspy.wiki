@@ -5,8 +5,15 @@ nine jars over one shared implementation.
 
 **Which Minecraft, loader and Java versions are supported is recorded in one
 place: [Supported Versions](Supported-Versions).** That page is normative. No
-other page here, and no line in the README, restates it; where a version
-question comes up elsewhere in this wiki it links there.
+other page here restates it; where a version question comes up elsewhere in this
+wiki it links there.
+
+Two things that page will tell you and a contiguous version range will not. CI
+**samples** each declared range rather than enumerating it, so 68
+(loader, version) pairs sit inside a declared range and are booted by no CI
+event. And the guarantee attaches to the (Minecraft version, Java version)
+**pair**, not the Minecraft version — 119 pairs are re-proven on every pull
+request, 58 only by a manual full run.
 
 ## Pages
 

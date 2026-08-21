@@ -60,7 +60,7 @@ another; that is the normal case for Fabric and Quilt.
 |---|---|---|
 | **Tier 1** | 119 | Booted and asserted on every pull request. A regression cannot merge. |
 | **Tier 2** | 58 | Booted and asserted only by a manual `workflow_dispatch` run. All Fabric/Quilt, all forward-JVM, **zero Forge, zero NeoForge**. |
-| **Tier 3** | 49 versions | Inside a declared metadata range, never booted by anything. Support is an argument from the jar's declared range and the band's interior uniformity, not a measurement. |
+| **Tier 3** | 68 pairs | Inside a declared metadata range, booted by **no CI event**. Support is an argument from the jar's declared range and the band's interior uniformity, not a measurement. Counted against every Mojang release in the interval; see [Two denominators](#two-denominators-and-the-repo-has-not-chosen-between-them) for the other reading, which gives 50. |
 
 119 + 58 = 177 in-range `(loader, version, java)` triples. The 182 CSV rows are
 those 177, plus two proven-refusal rows (see
@@ -74,8 +74,21 @@ The 182 also reconciles against the grid independently: `gen-matrix` on
 those 24 are e2e legs — 4 gate canaries, 4 config-behaviours legs, 2 refusal
 guards — leaving 14 non-e2e jobs, and 196 − 14 = 182.
 
-Tier 3 is not shrunk by running the full grid. `workflow_dispatch` adds JVMs to
-versions already booted; it adds no new Minecraft versions.
+### CI samples each declared range; it does not enumerate it
+
+**Read this before the tables.** Every table below lists the versions that were
+booted, and nothing else. A version's *absence* from a table is meaningful: it
+means no leg ran it, not that the row was omitted for space.
+
+The declared ranges are contiguous; the proof is not. **68 (loader, version)
+pairs sit inside a declared range and are booted by no CI event of any kind** —
+19 on Fabric, 19 on Quilt, 15 on Forge, 15 on NeoForge. That is Tier 3, and it
+is not shrunk by running the full grid: `workflow_dispatch` adds JVMs to
+versions already booted and adds no new Minecraft versions.
+
+So "supported" in the jar metadata sense and "proven" in the CI sense are two
+different claims, and this page keeps them apart. Tier 1 and Tier 2 are proven.
+Tier 3 is declared.
 
 ## Fabric and Quilt
 
@@ -88,6 +101,10 @@ row sets are identical under `(version, java, jar, floor)`.
 Regenerate any row's jar family and Java floor with
 `scripts/e2e-run-one.sh --print-routing <version>` (prints `<jar-suffix>
 <floor>`, e.g. `121 21`) or `--print-java <version>`.
+
+27 of the 46 Minecraft releases inside the four declared ranges appear below.
+The other 19 are [Tier 3](#tier-3--declared-but-never-booted) — declared by the
+jar, booted by nothing.
 
 | Minecraft | Era jar | Java floor | Tier 1 JVMs | Tier 2 JVMs |
 |---|---|---|---|---|
@@ -164,6 +181,9 @@ floor that `--print-java` reports. That is why the `eventbus7` rows show floor
 Regenerate the band with `scripts/e2e-run-one.sh --print-forge-routing
 <version>`, which prints `<band> <expect-refused>`.
 
+30 of the 45 Minecraft releases inside the four declared ranges appear below;
+the other 15 are [Tier 3](#tier-3--declared-but-never-booted).
+
 | Minecraft | Forge jar band | Jar bytecode floor | JVM booted | Leg |
 |---|---|---|---|---|
 | `1.14.4` | `mc116` | 8 | 8 | standard |
@@ -238,6 +258,11 @@ Which NeoForge build each Minecraft version installs, and NeoForge's own Java
 floor for it, come from the routing table in `scripts/e2e-run-one.sh`; query it
 with `--print-neo-routing <version>`, which prints `<build> <floor>`.
 `scripts/test-jar-routing.sh` fails if that table drifts.
+
+**6 of the 21 Minecraft releases inside `[1.20.2,26.3)` appear below.** The
+other 15 are [Tier 3](#tier-3--declared-but-never-booted), and seven of those
+are stable, non-beta NeoForge lines. A NeoForge user on `1.21.4` is inside the
+declared range with no booted leg behind them.
 
 | Minecraft | NeoForge build | NeoForge Java floor | JVM booted | Leg |
 |---|---|---|---|---|
@@ -325,6 +350,18 @@ no Forge leg at either version. Tracked as issue
 [#56](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/56).
 Until it closes, these two are uncovered rather than proven-refused.
 
+Two further Forge versions would produce a refusal leg rather than a coverage
+leg if added to the grid, so they belong to #56's territory rather than to Tier
+3's coverage argument:
+
+- `1.14` — `--print-forge-routing 1.14` returns `mc116 1`;
+  `FORGE_KNOWN_GOOD_MC116` lists `1.14.4` but not plain `1.14`.
+- `1.19` — does not reach the Forge routing table at all. The shared era gate in
+  `scripts/e2e-run-one.sh` rejects it first, and the escape hatch is
+  `FABRIC_EXPECT_REFUSED=1` — a `FABRIC_`-prefixed variable — even under
+  `LOADER=forge`. With it set, `--print-forge-routing 1.19` resolves to
+  `legacy 1`.
+
 ### Below a loader's floor
 
 - **NeoForge below `1.20.2`** — `net.neoforged:neoforge` starts at
@@ -334,20 +371,72 @@ Until it closes, these two are uncovered rather than proven-refused.
 
 ## Tier 3 — declared but never booted
 
-Versions inside a loader's declared metadata range that no leg in run
-32489871115 booted. Support rests on the declared range plus the band-interior
-uniformity argument, not on a measurement. Running the full grid does not move
-any of these.
+Versions inside a loader's declared metadata range that **no CI event boots**.
+Not "proven only by a full run" — running the full grid does not move a single
+one of them. The `workflow_dispatch` grid adds Java versions to Minecraft
+versions already booted; its Minecraft version axis is identical to the
+pull-request grid's, 36 versions either way:
+
+```
+cd tools
+for ev in pull_request workflow_dispatch; do
+  REPO_ROOT=.. EVENT_NAME=$ev go run . gen-matrix \
+    | grep -oE '\["[^]]*\]' | tr -d '[]"' | tr ',' '\n' | sort -u > /tmp/$ev.txt
+done
+wc -l < /tmp/pull_request.txt   # 36
+diff /tmp/pull_request.txt /tmp/workflow_dispatch.txt && echo IDENTICAL
+```
+
+Support for a Tier 3 version rests on the jar's declared range plus the
+band-interior uniformity argument, not on a measurement.
+
+### Two denominators, and the repo has not chosen between them
+
+"Declared range" has two defensible readings, and nothing in the repository
+settles which one a coverage count should use. Uncovered versions per loader,
+shown as `in-range` → `uncovered`:
+
+| Reading | Fabric | Quilt | Forge | NeoForge | Total uncovered |
+|---|---|---|---|---|---|
+| **A — every Mojang release in the interval** | 46 → **19** | 46 → **19** | 45 → **15** | 21 → **15** | **68** |
+| **B — every release this project's docs enumerate** | 40 → **13** | 40 → **13** | 39 → **9** | 21 → **15** | **50** |
+
+Both are computed from the identical booted set — 27 Fabric, 27 Quilt, 30 Forge,
+6 NeoForge distinct in-range versions in `proven.csv`. Only the denominator
+moves. Reading B's 50 is the figure in issue
+[#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59),
+which asks the maintainer to decide; until it closes, the question is open and
+this page reports both.
+
+**The two readings differ by exactly six versions, the same six for Fabric,
+Quilt and Forge:** `1.14.1` `1.14.2` `1.14.3` `1.15` `1.15.1` `1.16`. They are
+real Mojang releases inside `>=1.14 <1.19` and `[1.14,1.17)` that the 41-release
+axis omits. NeoForge is 15 under both readings — its range starts at `1.20.2`,
+above the disputed span.
+
+**The tables below count against Reading A**, and the argument for it is that a
+server operator runs a Mojang release, not a documentation row. A jar declaring
+`>=1.14 <1.19` will be offered to a `1.14.2` server by the loader's own
+resolver, whether or not any file in this repository names `1.14.2`. Reading B
+answers a different and also useful question — *of the versions this project has
+chosen to reason about, how many are proven* — but it cannot answer "am I
+covered", because a version can be missing from the axis and still be a version
+someone is running. Issue #59 makes the same point against its own number:
+"50 is a floor, not a ceiling", and notes that `1.16` is already a named
+boundary probe in `scripts/test-jar-routing.sh` and is booted by nothing.
+
+### The versions (Reading A)
 
 | Loader | Count | Versions |
 |---|---|---|
-| Fabric / Quilt | 19 | `1.14` `1.14.1` `1.14.2` `1.14.3` `1.15` `1.15.1` `1.16` `1.16.1` `1.16.2` `1.16.3` `1.16.4` `1.17` `1.18` `1.18.1` `1.19.1` `1.19.3` `1.20` `26.1.1` `26.1.2` |
+| Fabric / Quilt | 19 each | `1.14` `1.14.1` `1.14.2` `1.14.3` `1.15` `1.15.1` `1.16` `1.16.1` `1.16.2` `1.16.3` `1.16.4` `1.17` `1.18` `1.18.1` `1.19.1` `1.19.3` `1.20` `26.1.1` `26.1.2` |
 | Forge | 15 | `1.14` `1.14.1` `1.14.2` `1.14.3` `1.15` `1.15.1` `1.16` `1.19` `1.19.3` `1.19.4` `1.20` `1.21` `1.21.2` `1.21.3` `1.21.4` |
 | NeoForge | 15 | `1.20.3` `1.20.5` `1.21` `1.21.2` `1.21.3` `1.21.4` `1.21.5` `1.21.6` `1.21.7` `1.21.8` `1.21.9` `1.21.10` `26.1` `26.1.1` `26.1.2` |
 
-Derived by enumerating the Minecraft server releases inside each loader's
-declared ranges and subtracting the versions `proven.csv` records as booted.
-The declared ranges are:
+Drop the six disputed versions from the Fabric/Quilt and Forge rows to get
+Reading B's 13 / 13 / 9.
+
+The declared ranges the enumeration runs over:
 
 | Loader | Property file | Keys |
 |---|---|---|
@@ -355,7 +444,33 @@ The declared ranges are:
 | Forge | `forge/gradle.properties` | `minecraft_range_mc116` `[1.14,1.17)`, `minecraft_range_legacy` `[1.17.1,1.20.5)`, `minecraft_range_modern` `[1.20.6,1.21.6)`, `minecraft_range_eventbus7` `[1.21.6,26.3)` |
 | NeoForge | `neoforge/gradle.properties` | `minecraft_range_neo_all` `[1.20.2,26.3)` |
 
-Any one of them can be run by hand:
+To regenerate either count: take the 36-version axis from the `gen-matrix`
+command above as the booted set, enumerate the declared ranges under whichever
+reading, and subtract. Per-loader booted sets come from `proven.csv`.
+
+### Not all Tier 3 versions are equally unlikely to matter
+
+- **NeoForge: 8 of the 15 are beta-only lines** — `--print-neo-routing` returns a
+  `*-beta` build for `1.20.3` `1.20.5` `1.21.2` `1.21.6` `1.21.7` `1.21.9`
+  `26.1` `26.1.1`. The other **seven are stable published lines**: `1.21`
+  `1.21.3` `1.21.4` `1.21.5` `1.21.8` `1.21.10` `26.1.2`. "Beta-only,
+  deliberately skipped" is a defensible sampling rule; it is not written
+  anywhere the grid can enforce it, and it does not cover those seven.
+- **Some Tier 3 versions are demonstrably installable in this harness**, which
+  rules out "that version probably cannot run a server" as an explanation:
+
+  | Version(s) | Booted by | Not booted by |
+  |---|---|---|
+  | `1.16.1` – `1.16.4` | Forge (`forge_mc116_java8`) | Fabric, Quilt |
+  | `26.1.1`, `26.1.2` | Forge (`forge_eventbus7_java25`) | Fabric, Quilt, NeoForge |
+  | `1.19.4` | Fabric, Quilt (`mc1192_java17`) | Forge, though `FORGE_KNOWN_GOOD_LEGACY` lists it as measured-good |
+
+  The Fabric-side reason for skipping `26.1.1`/`26.1.2` is recorded in
+  `docs/version-matrix.md` → *Default e2e version list* (mapping breaks land on
+  minor boundaries, and each extra version costs a full server download). It is
+  a good reason. It is also a paragraph rather than a rule the grid enforces.
+
+Any Tier 3 version can be run by hand:
 
 ```
 make e2e VERSIONS="1.19.3" LOADER=fabric
@@ -373,7 +488,9 @@ the mod.
 | The Forge out-of-range refusal guard is never exercised | `1.17` and `1.20.5` are uncovered, not proven-refused | [#56](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/56) |
 | Forge and NeoForge have no forward-JVM coverage rows | e.g. NeoForge `1.21.1` on Java 25 has never been booted | [#58](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/58) |
 | Tier 2 is not re-proven per PR | 58 pairs can regress silently until the next manual full run | — |
-| Tier 3 is 49 versions | Support there is argued from declared ranges, not measured | — |
+| Tier 3 is 68 (loader, version) pairs booted by no CI event | Support there is argued from declared ranges, not measured; 7 of the NeoForge 15 are stable, non-beta lines | [#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59) |
+| The coverage denominator is undecided | 68 pairs against Mojang's release list, 50 against this project's 41-release axis; the repo has not chosen | [#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59) |
+| This wiki is a separate git repo with no CI | Nothing can fail when a number here drifts from the code | [#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59) |
 
 ### The config-behaviours leg
 
@@ -422,6 +539,20 @@ Upstream analysis: `docs/quilt-entrypoint-gap-upstream.md`.
 Every jar, floor and band in the tables above was cross-checked against these
 commands at `858714e` before publication, with zero mismatches against
 `proven.csv`.
+
+### Why this page lists commands rather than asking to be trusted
+
+This wiki is a **separate git repository with no CI attached**. Nothing here is
+built, tested or linted; no check can fail when a number on this page drifts
+away from the code it describes. That is not hypothetical — the predecessor of
+this page stated the Quilt pre-1.18 gap as three versions when the gate in
+`scripts/e2e-entrypoint.sh` has always matched four, and nothing caught it.
+
+So every number above carries the command that regenerates it. Check rather than
+trust. Generating the coverage tables from `gen-matrix` output, so they cannot
+drift at all, is proposed in issue
+[#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59);
+the tables here are laid out per band and per loader to match that output.
 
 ## See also
 
