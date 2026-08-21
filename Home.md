@@ -22,6 +22,7 @@ manual run.
 
 - **[Supported Versions](Supported-Versions)** — the measured (Minecraft, loader, Java) matrix, tiered by how often each pair is re-proven, with the command or CI job behind every row
 - [Loader Coverage Gaps](Loader-Coverage-Gaps) — why the boundaries sit where they do, and why NeoForge takes one jar where Forge takes four
+- [Version Boundaries and Root Causes](Version-Boundaries-And-Root-Causes) — the engineering record under that: the boot campaigns that established each jar's range, and the root cause of every boundary
 - [Fabric Version Predicates](Fabric-Version-Predicates) — `fabric.mod.json` and `quilt.mod.json` version-range syntax, and why inline `||` fails
 - [Loader Adding Playbook](Loader-Adding-Playbook) — the repeatable process for adding the next loader
 - [Loader Popularity For Servers](Loader-Popularity-For-Servers) — which ecosystems are worth targeting

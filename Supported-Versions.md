@@ -361,9 +361,7 @@ upstream Forge's, not this mod's, and it is recorded as a compatibility fact
 rather than as a CI leg: an inverted guard could never change state, and "the
 boot failed" goes green for any failure, including one this mod causes. Tracked
 as issue [#66](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/66),
-the only issue still open on this page, with the full boot table in
-`docs/version-matrix.md` → *The same shape, at the other end: Forge modern on
-Java 24+*. Not yet reported upstream.
+the only issue still open on this page. Not yet reported upstream.
 
 ## NeoForge
 
@@ -444,8 +442,8 @@ A low NeoForge ratio therefore reflects that the thing needing proof is smaller,
 not that less of it was proved.
 
 `26.1.1` and `26.1.2` are a visible consequence: Tier 1 on Forge, Tier 3 on
-Fabric and Quilt. `docs/version-matrix.md` → *Default e2e version list* records
-why the Fabric default list stops at `26.1` and `26.2`. On NeoForge the two
+Fabric and Quilt. [The Makefile's default version list](#the-makefiles-default-version-list)
+records why the Fabric default list stops at `26.1` and `26.2`. On NeoForge the two
 split *since the deep sweep*: `26.1.2` is booted, `26.1.1` stays excluded
 because its newest NeoForge build is `26.1.1.15-beta`.
 
@@ -595,8 +593,9 @@ the repository settled which one a coverage count should use.
 | **A — every Mojang release in the interval** | The loader's own resolver will offer a jar declaring `>=1.14 <1.19` to a `1.14.2` server whether or not any file in this repository names `1.14.2`. |
 | **B — every release this repository names** | A finite, diffable set: the band lists in `tools/gen_matrix.go`, the `EXPECTED` table and `BOUNDARY_EXTRAS` in `scripts/test-jar-routing.sh`, the Makefile's default `VERSIONS`, and the literal legs in `.github/workflows/ci.yml`. |
 
-**The repository has chosen B as the denominator, with A as an admission rule**,
-and written it down in `docs/version-matrix.md` under *What "covered" means*.
+**The repository has chosen B as the denominator, with A as an admission
+rule**, and this section is where it is written down; `docs/version-matrix.md`
+held it until that file was deleted.
 The reasoning: a denominator that grows when Mojang publishes a jar, with no
 commit in the repository, cannot be asserted offline — the `contracts` job takes
 no network — cannot be reviewed in a diff, and decays on its own. Reading A does
@@ -703,6 +702,88 @@ make e2e VERSIONS="26.1.1 26.1.2" LOADER=fabric
 make e2e VERSIONS="1.21.9" LOADER=neoforge
 ```
 
+## Java floors
+
+A Minecraft version has a Java **floor**, not a pin: compatibility with newer
+JVMs is asserted by the grid above, not assumed. The floor table's single
+executable home is the `case` statement in `scripts/e2e-run-one.sh` (query it
+with `--print-java <version>`); `tools/floors_test.go` pins it against drift.
+
+| MC range | e2e floor JVM | Note |
+|---|---|---|
+| 1.14–1.16.x | 8 | |
+| 1.17.x | 17 | historical floor is 16, but no Temurin 16 JRE image exists; the jar's own `java >=8` guard still admits Java 16 operators |
+| 1.18–1.20.2 | 17 | |
+| 1.20.3–1.21.x | 21 | 1.20.3/1.20.4's vanilla floor is 17, but they run the mc121 jar, which is Java 21 bytecode |
+| 26.x | 25 | |
+
+Java 11 is supported for manual override runs only
+(`make e2e VERSIONS=... JAVA=11`) and never appears in a default matrix.
+
+The `mixin_compat_*` values in `gradle.properties` are templated into
+`commandsspy.mixins.json` and must not exceed the era's runtime JRE: a
+`JAVA_21` compatibility level on a Java 17 JVM fails mixin bootstrap.
+
+Which floors get the alpine base image vs. jammy, and why:
+[docs/ci.md](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/blob/main/docs/ci.md) → e2e server images. The Forge jars route on their
+own bytecode floors instead, which is why the Forge table above has a separate
+column for it.
+
+## Loader floors
+
+The loader's own minimum version, per era jar — a different axis from the Java
+floor and from the Minecraft range:
+
+- mc121 / mc1192: Fabric Loader >=0.16.5.
+- mc26: >=0.19.3, the verified line for unobfuscated 26.x.
+- mc114: deliberately a high floor (>=0.19.3), the line verified to serve
+  working server launchers all the way down to 1.14.4. Do not lower it.
+- All four eras declare the same Quilt Loader floor, `>=0.30.0`, and the same
+  Java floor as their Fabric counterpart — Quilt Loader imposes no additional
+  JVM floor at any era.
+
+Quilt Loader's Fabric-compatibility layer will load a jar carrying only a
+`fabric.mod.json` — which is why this mod ran on Quilt before it shipped any
+Quilt metadata. But once a `quilt.mod.json` is present in the jar, that file
+takes precedence and Quilt ignores the jar's `fabric.mod.json`; Fabric Loader
+ignores `quilt.mod.json` entirely. This project ships both in the same jar, so
+on Quilt the metadata actually in force — declared ranges and entrypoint alike —
+is `quilt.mod.json`'s, and an accurate Quilt platform badge is a consequence of
+that rather than the reason for it.
+
+NeoForge is another value of the same `LOADER` axis, and since the band jar
+covers 1.20.2–26.2 it is orthogonal to the version list from 1.20.2 up — but no
+further: NeoForge publishes nothing below 1.20.2, so every earlier version under
+`LOADER=neoforge` is an explicit `neoforge-unsupported-version` failure rather
+than a jar that cannot load. Which loader build each Minecraft version installs
+comes from the routing table in `scripts/e2e-run-one.sh`, not from
+`neoforge/gradle.properties`, which pins only the band's compile anchor and
+metadata ranges. See also
+[docs/e2e-harness.md](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/blob/main/docs/e2e-harness.md) → "Quilt server install".
+
+## The Makefile's default version list
+
+`make e2e` with no `VERSIONS` runs a smaller sample again than CI's — the one a
+developer pays for locally. It is the fourth of the four places a version
+[earns a name](#the-denominator-settled):
+
+- **T0 band** (1.20.3–1.20.6) and every 1.21.x release: exhaustive — the band
+  is its boundaries.
+- **26.x**: `26.1` and `26.2` only. `26.1.1`/`26.1.2` are excluded: mapping
+  breaks land on minor boundaries and each extra version costs a full server
+  download. Suspect a 26.x patch? `make e2e VERSIONS="26.1 26.1.1 26.1.2 26.2"`.
+- **mc1192 band**: `1.19.2`, `1.19.4`, `1.20.1`, `1.20.2` — both ends of the
+  1.19 line, the most-run legacy version, and the 1.20.2/1.20.3 boundary. The
+  rest: `make e2e VERSIONS="1.19.1 1.19.3 1.20"`.
+- **mc114 band**: `1.16.5`, `1.17.1`, `1.18.2`. `1.14.4`/`1.15.2` ride the
+  identical jar; their one distinguishing property is the older `Recon` RCON
+  spelling. Suspect the bottom of the range?
+  `make e2e VERSIONS="1.14.4 1.15.2"`.
+
+This list is not the CI sample and does not have to match it — CI's is in the
+coverage table in `tools/gen_matrix.go`, and is what every count on this page is
+measured against.
+
 ## Known limits of this evidence
 
 Each of these is a real hole in what the tables above prove, not a caveat about
@@ -719,7 +800,7 @@ one.**
 | The Forge out-of-range refusal guard was never exercised | It runs on every non-`push` event, on the one bootable pairing that isolates a Minecraft range — `1.21.6` handed the `modern` jar. `1.17` and `1.20.5` remain unbootable, because Forge published nothing there | closed by [#56](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/56) |
 | Forge and NeoForge had no forward-JVM coverage rows | Each has one now, `forge_java26` and `neo_fwd_java25`; NeoForge `1.21.1` on Java 25 has been booted and passed | closed by [#58](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/58) |
 | Tier 3 is 17 (loader, version) pairs booted by no CI event | Down from 68 at `858714e`. Support there is argued from declared ranges, not measured — but each of the 17 carries a written reason, and every part of that reason an offline job can check, `contracts` checks: the beta NeoForge builds and the unbootable Forge versions are re-probed, and Quilt `1.14`'s grid consequence is asserted. What no offline job can check is the upstream fact itself — whether a loader has published a build is a network call, and `contracts` makes none | closed by [#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59) |
-| The coverage denominator is now decided | Every release the repository names, with Mojang's release list as an admission rule; recorded in `docs/version-matrix.md` → *What "covered" means* | closed by [#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59) |
+| The coverage denominator is now decided | Every release the repository names, with Mojang's release list as an admission rule; recorded in [The denominator, settled](#the-denominator-settled) above | closed by [#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59) |
 | This wiki is a separate git repo with no CI | Nothing can fail when a number here drifts from the code — this page has drifted before and did again between `858714e` and `8dd09ec` | raised in [#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59), not fixed |
 
 ### The config-behaviours leg
@@ -752,7 +833,8 @@ under `QUILT_ENTRYPOINT_GAP`, and `1.15.2` is in the `mc114_java8` band that
 runs on every PR. Earlier versions of this wiki listed only `1.14.4`, `1.16.5`
 and `1.17.1`; that was wrong.
 
-Upstream analysis: `docs/quilt-entrypoint-gap-upstream.md`.
+Full analysis: [Version Boundaries and Root Causes → Quilt: the pre-1.18 entrypoint gap](Version-Boundaries-And-Root-Causes#quilt-the-pre-118-entrypoint-gap).
+The unfiled upstream bug report: [docs/quilt-entrypoint-gap-upstream.md](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/blob/main/docs/quilt-entrypoint-gap-upstream.md).
 
 ## Regenerating this page
 
@@ -795,6 +877,6 @@ has a command behind it even though nothing stops this page from drifting.
   they do, and why NeoForge takes one jar where Forge takes four
 - [Fabric Version Predicates](Fabric-Version-Predicates) — `fabric.mod.json` and
   `quilt.mod.json` version-range syntax
-- `docs/version-matrix.md` in the repository — per-version boot tables, crash
+- [Version Boundaries and Root Causes](Version-Boundaries-And-Root-Causes) — per-version boot tables, crash
   signatures, `javap` evidence, the routing tables' rationale
 - `docs/e2e-harness.md`, `docs/ci.md` — how the legs and the grid are built

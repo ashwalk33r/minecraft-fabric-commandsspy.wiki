@@ -87,8 +87,8 @@ And the two standing exclusion reasons: **stable NeoForge lines only** (eight
 lines whose newest build is a beta are skipped, because a green CI run should not
 depend on prerelease loader code) and **26.x patch releases excluded on
 Fabric/Quilt** (mapping breaks land on the minor boundaries, and each extra
-version costs a full server download — `docs/version-matrix.md` → *Default e2e
-version list*).
+version costs a full server download — [Supported Versions → The Makefile's
+default version list](Supported-Versions#the-makefiles-default-version-list)).
 
 ## Why each boundary exists
 
@@ -215,7 +215,7 @@ delivered in
 
 - [Supported Versions](Supported-Versions) — the normative matrix, with the
   regenerating command or CI job behind every row.
-- `docs/version-matrix.md` in the repository — per-version boot tables, crash
+- [Version Boundaries and Root Causes](Version-Boundaries-And-Root-Causes) — per-version boot tables, crash
   signatures, `javap` evidence, and the routing tables' rationale.
 
 The sampling rule and its cost are stated at the top of this page;
@@ -223,9 +223,9 @@ The sampling rule and its cost are stated at the top of this page;
 lists exactly which versions go unbooted and gives the commands to regenerate
 every count. The denominator that count is measured against is settled — every
 release this repository names, with Mojang's release list deciding which
-versions earn a name — and recorded in `docs/version-matrix.md` under
-*What "covered" means*. `make e2e VERSIONS=...
-LOADER=...` runs any of them by hand.
+versions earn a name — and recorded in
+[Supported Versions → The denominator](Supported-Versions#the-denominator-settled).
+`make e2e VERSIONS=... LOADER=...` runs any of them by hand.
 
 This wiki is a separate git repository with no CI attached, so no check can fail
 when a number here drifts from the code. Prefer the reference page's commands
