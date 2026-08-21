@@ -356,12 +356,14 @@ the whole ladder above the band's floor, so there is no lower rung to retreat
 to, and there is no install-time cure — you cannot `--add-modules` a module the
 JDK no longer contains.
 
-**An operator running the `modern` band should run it on Java 21.** The bug is
-upstream Forge's, not this mod's, and it is recorded as a compatibility fact
-rather than as a CI leg: an inverted guard could never change state, and "the
-boot failed" goes green for any failure, including one this mod causes. Tracked
-as issue [#66](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/66),
-the only issue still open on this page. Not yet reported upstream.
+**An operator running the `modern` band should run it on Java 21.** Recorded
+as a settled compatibility fact rather than as a CI leg: an inverted
+guard could never change state, and "the boot failed" goes green for any
+failure, including one this mod causes. Issue
+[#66](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/66)
+tracked it and is closed as documented — closed because the fact is written
+down and CI's `forge_java26` row is pinned to the `eventbus7` band that boots,
+not because upstream Forge has fixed anything. Not yet reported upstream.
 
 ## NeoForge
 
@@ -789,12 +791,14 @@ measured against.
 Each of these is a real hole in what the tables above prove, not a caveat about
 the mod. Rows marked *closed by* were holes when the previous revision of this
 page was written and are not any more; they stay listed so a reader who saw them
-open can see what happened. **Exactly one is still open, and it is the first
-one.**
+open can see what happened. **No limit on this list has an open issue any
+more.** The first row is a standing upstream constraint rather than pending
+work: it is permanent until MinecraftForge changes something, and nothing in
+this repository can close it.
 
 | Limit | Effect | Tracked |
 |---|---|---|
-| **Forge `modern` (1.20.6–1.21.5) is Java 21 only** | Zero forward-JVM headroom: `net.minecraftforge.bootstrap` 2.1.7 cannot resolve modules on Java 24+, measured boot-failed on both 25 and 26. Run that band on Java 21. The `eventbus7` band (26.x) boots Java 26 fine | **[#66](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/66) — open** |
+| **Forge `modern` (1.20.6–1.21.5) is Java 21 only** | Zero forward-JVM headroom: `net.minecraftforge.bootstrap` 2.1.7 cannot resolve modules on Java 24+, measured boot-failed on both 25 and 26. Run that band on Java 21. The `eventbus7` band (26.x) boots Java 26 fine | [#66](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/66) — closed as documented; the constraint itself is permanent |
 | Tier 2 is not re-proven per PR | 94 pairs *(since the deep sweep)* can regress silently until the next manual dispatch run — and the 36 the deep sweep added have not been proven by a green one yet | — |
 | Forge `1.21.1` had only a config-behaviours leg | It now has a standard `modern` band leg on every event as well | closed by [#57](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/57) |
 | The Forge out-of-range refusal guard was never exercised | It runs on every non-`push` event, on the one bootable pairing that isolates a Minecraft range — `1.21.6` handed the `modern` jar. `1.17` and `1.20.5` remain unbootable, because Forge published nothing there | closed by [#56](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/56) |
