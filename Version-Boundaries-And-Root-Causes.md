@@ -475,7 +475,7 @@ table produced.
 | Minecraft | Forge build | Java | Result |
 |---|---|---|---|
 | 1.20.4 | 49.2.0 | 21 | boots, banner logs, then the first executed command throws `NoSuchMethodError: CommandSourceStack.getEntity()` and the server crashes |
-| 1.20.5 | — | 21 | Forge publishes no build for 1.20.5 at all |
+| 1.20.5 | — | — | Forge publishes no build for 1.20.5 at all |
 | 1.20.6 | 50.2.0 | 21 | PASS |
 | 1.21 | 51.0.33 | 21 | PASS |
 | 1.21.1 | 52.1.0 | 21 | PASS (compile target) |
