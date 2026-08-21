@@ -19,12 +19,12 @@ kind is a boundary this page explains:
 | **Declared but never booted** | A jar declares the version, and no CI leg has ever run it. It is inside the product and unproven. | [Supported Versions → Tier 3](Supported-Versions#tier-3--declared-but-never-booted) |
 
 The second kind is larger than the first, though far less so than it was.
-**15 (loader, version) pairs sit inside a declared range and are booted by no CI
-event** — 2 Fabric, 2 Quilt, 3 Forge, 8 NeoForge — against the five boundary
+**16 (loader, version) pairs sit inside a declared range and are booted by no CI
+event** — 2 Fabric, 2 Quilt, 4 Forge, 8 NeoForge — against the five boundary
 rows in the table below. That was 68 before the deep sweep landed
 ([#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59)):
 `workflow_dispatch` now boots each band's whole declared range bar its written
-exclusions, and the 15 survivors *are* those exclusions.
+exclusions, and the 16 survivors *are* those exclusions.
 
 An earlier revision of this page listed NeoForge's gaps as "none within
 NeoForge's own range". Read as a boundary statement that was true; read as a
@@ -60,10 +60,10 @@ in the `contracts` job:
 Three situations end up in `excluded`, and the reason says which: the loader
 **refuses** the version, or this harness **gates** it (both re-probeable); the
 loader project **never published a build**, so there is nothing to install at all
-— Forge `1.14` and `1.16`, which are unbootable permanently rather than merely
-unproven, and which no offline check can verify because the promotions feed is a
-network call; or it is a **judgement call** with no executable form, like the
-`26.x` mappings skip on Fabric and Quilt.
+— Forge `1.14`, `1.16` and `1.21.2`, which are unbootable permanently rather
+than merely unproven, and which no offline check can verify because the
+promotions feed is a network call; or it is a **judgement call** with no
+executable form, like the `26.x` mappings skip on Fabric and Quilt.
 
 A trap worth knowing when reading the harness: `FORGE_EXPECT_REFUSED` is raised
 by absence from the hand-maintained `FORGE_KNOWN_GOOD_*` lists, so it means *"CI
