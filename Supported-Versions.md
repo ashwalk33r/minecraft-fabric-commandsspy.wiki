@@ -596,8 +596,8 @@ the repository settled which one a coverage count should use.
 | **B — every release this repository names** | A finite, diffable set: the band lists in `tools/gen_matrix.go`, the `EXPECTED` table and `BOUNDARY_EXTRAS` in `scripts/test-jar-routing.sh`, the Makefile's default `VERSIONS`, and the literal legs in `.github/workflows/ci.yml`. |
 
 **The repository has chosen B as the denominator, with A as an admission
-rule**, and this section is where it is written down; `docs/version-matrix.md`
-held it until that file was deleted.
+rule**, and this section is where it is written down — it took the definition
+over from the repo's `docs/version-matrix.md`, which PR #71 deleted.
 The reasoning: a denominator that grows when Mojang publishes a jar, with no
 commit in the repository, cannot be asserted offline — the `contracts` job takes
 no network — cannot be reviewed in a diff, and decays on its own. Reading A does
