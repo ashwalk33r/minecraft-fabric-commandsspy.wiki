@@ -128,31 +128,87 @@ Use a single predicate when:
 
 ---
 
-## Implementation: Commands Spy v1.2.0
+## What this repository actually ships
 
-**Issue:** Mod declared support for both `1.21.x` and `26.x` using inline `||`:
+The inline-`||` failure above is history. The shipped metadata no longer needs
+OR semantics on the Fabric side at all, because the mod is split into era jars
+and **each jar declares one contiguous range**.
+
+### `fabric.mod.json` — one templated range, a string
+
+`src/main/resources/fabric.mod.json` declares:
+
+```json
+"minecraft": "${minecraft_range}",
+```
+
+`processResources` in `build.gradle` substitutes
+`minecraft_range_${propSuffix}` from `gradle.properties`, so which range lands
+in the jar is decided by which era jar is being built:
+
+| Era jar | `gradle.properties` key | Value |
+|---|---|---|
+| `mc114` | `minecraft_range_114` | `>=1.14 <1.19` |
+| `mc1192` | `minecraft_range_1192` | `>=1.19.1 <1.20.3` |
+| `mc121` | `minecraft_range_121` | `>=1.20.3 <1.22` |
+| `mc26` | `minecraft_range_26` | `>=26.1 <26.3` |
+
+The `1.21.x || 26.x` case that produced issue #12 no longer arises: `1.21.x` is
+the `mc121` jar's business and `26.x` is the `mc26` jar's, and neither jar's
+declared range is discontiguous.
+
+### `quilt.mod.json` — the array form, and it is an AND
+
+The array shape survives only on the Quilt side, and it does **not** mean what
+the Fabric array means. `src/main/resources/quilt.mod.json` declares:
+
+```json
+{ "id": "minecraft", "versions": { "all": ${minecraft_versions} } },
+```
+
+`build.gradle` builds `minecraft_versions` by splitting the *same* single
+Fabric range string on whitespace:
+
+```groovy
+def minecraftVersionsJson = groovy.json.JsonOutput.toJson(minecraftRange.trim().split(/\s+/) as List)
+```
+
+So `>=1.20.3 <1.22` becomes `[">=1.20.3", "<1.22"]`, and Quilt's `all` key
+requires **every** element to match — a conjunction expressing one range, not
+a disjunction expressing several. A Fabric array of the same two strings would
+mean the opposite. Do not copy one into the other.
+
+Which jar is in force on Quilt is also not obvious: once a `quilt.mod.json` is
+present in a jar it takes precedence and Quilt ignores that jar's
+`fabric.mod.json` entirely, while Fabric Loader ignores `quilt.mod.json`
+entirely. Both files ship in the same jar, templated from the same values.
+
+### The ranges are asserted, not merely declared
+
+A Minecraft version falling in none of the four ranges must be **refused** by
+the loader, not merely skipped by CI. `1.19.0` is the live example, and a
+dedicated e2e leg boots it and asserts the refusal on both loaders. See
+[Supported Versions → Refused, by assertion](Supported-Versions#refused-by-assertion).
+
+### History: issue #12
+
+Version 1.2.0 shipped a single jar declaring both families with an inline `||`:
+
 ```json
 "minecraft": ">=1.21 <1.22 || >=26 <26.3"
 ```
 
-**Error on Minecraft 26.2:**
+which Fabric Loader rejected on Minecraft 26.2:
+
 ```
 [main/WARN]: Mod resolution failed
-[main/INFO]: Immediate reason: [HARD_DEP_INCOMPATIBLE_PRESELECTED commandsspy 1.2.0 
+[main/INFO]: Immediate reason: [HARD_DEP_INCOMPATIBLE_PRESELECTED commandsspy 1.2.0
   {depends minecraft @ [>=1.21 <1.22 || >=26 <26.3]}, ROOT_FORCELOAD_SINGLE commandsspy 1.2.0]
 ```
 
-Fabric Loader couldn't parse the predicate correctly and rejected the mod as incompatible, even though Minecraft 26.2 should satisfy the second range.
-
-**Fix (PR #16):**
-```json
-"minecraft": [
-  ">=1.21 <1.22",
-  ">=26 <26.3"
-]
-```
-
-Now Fabric Loader correctly recognizes both ranges as valid, and resolves the mod on Minecraft 1.21.x and 26.x servers.
+PR #16 replaced it with the Fabric array form. The era-jar split that came
+later removed the need for an array on the Fabric side altogether; the syntax
+reference above remains correct for anyone who does need one.
 
 ---
 
@@ -161,3 +217,4 @@ Now Fabric Loader correctly recognizes both ranges as valid, and resolves the mo
 - **Fabric Documentation:** [fabric.mod.json](https://docs.fabricmc.net/develop/loader/fabric-mod-json)
 - **Issue #12:** Version detection failure on Minecraft 26.2
 - **PR #16:** Fix Minecraft 26.2 compatibility predicate
+- **[Supported Versions](Supported-Versions)** — which ranges are proven, and how

@@ -7,10 +7,10 @@ This page records why Quilt Loader support was added to
 repeatable playbook for adding the *next* loader.
 
 Since it was written the playbook has been run twice more: **Forge**
-(four jars, Minecraft 1.14–26.2) and **NeoForge** (one band jar,
-1.20.2–26.2) both shipped, so the mod now supports four loaders. See
-[Loader Coverage Gaps](Loader-Coverage-Gaps) for what each covers. The
-Quilt walkthrough below is still the worked example, and Part 1 still
+(four jars) and **NeoForge** (one band jar) both shipped, so the mod now
+supports four loaders. Which Minecraft and Java versions each of them
+covers is recorded in [Supported Versions](Supported-Versions), not here.
+The Quilt walkthrough below is still the worked example, and Part 1 still
 applies to whatever comes next (Babric/BTA, Ornithe/Legacy Fabric, a
 Java agent).
 
