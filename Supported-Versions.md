@@ -356,11 +356,11 @@ the whole ladder above the band's floor, so there is no lower rung to retreat
 to, and there is no install-time cure — you cannot `--add-modules` a module the
 JDK no longer contains.
 
-**An operator running the `modern` band should run it on Java 21.** Recorded
-as a settled compatibility fact rather than as a CI leg: an inverted
-guard could never change state, and "the boot failed" goes green for any
-failure, including one this mod causes. Issue
-[#66](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/66)
+**An operator running the `modern` band should run it on Java 21.** The bug is
+upstream Forge's, not this mod's, and it is recorded as a settled compatibility
+fact rather than as a CI leg: an inverted guard could never change state, and
+"the boot failed" goes green for any failure, including one this mod causes.
+Issue [#66](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/66)
 tracked it and is closed as documented — closed because the fact is written
 down and CI's `forge_java26` row is pinned to the `eventbus7` band that boots,
 not because upstream Forge has fixed anything. Not yet reported upstream.
