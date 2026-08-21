@@ -19,12 +19,15 @@ kind is a boundary this page explains:
 | **Declared but never booted** | A jar declares the version, and no CI leg has ever run it. It is inside the product and unproven. | [Supported Versions → Tier 3](Supported-Versions#tier-3--declared-but-never-booted) |
 
 The second kind is larger than the first, though far less so than it was.
-**16 (loader, version) pairs sit inside a declared range and are booted by no CI
-event** — 2 Fabric, 2 Quilt, 4 Forge, 8 NeoForge — against the five boundary
+**17 (loader, version) pairs sit inside a declared range and are booted by no CI
+event** — 2 Fabric, 3 Quilt, 4 Forge, 8 NeoForge — against the five boundary
 rows in the table below. That was 68 before the deep sweep landed
 ([#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59)):
 `workflow_dispatch` now boots each band's whole declared range bar its written
-exclusions, and the 16 survivors *are* those exclusions.
+exclusions, and 16 of the 17 survivors *are* those exclusions. The
+seventeenth, Quilt `1.14`, is the exception that proves the rule's shape: it is
+a *loader* gap inside a band both loaders otherwise boot, which a per-band
+exclusion cannot express, so it is a fabric-only grid row instead.
 
 An earlier revision of this page listed NeoForge's gaps as "none within
 NeoForge's own range". Read as a boundary statement that was true; read as a
@@ -102,6 +105,13 @@ natively, and the bundled `quilt.mod.json` exists so the platform badge is an
 accurate claim rather than a compat assumption. Both loaders are booted in CI
 with an identical assertion set, so "supported on Quilt" means measured, not
 inferred.
+
+One version is booted on Fabric and not on Quilt: `1.14`, which Quilt Loader
+has never published a build for. It is a gap in the loader, not in the jar or
+in the assertion set — the `mc114` jar declares `1.14` and Fabric boots it
+green in the same run. Every other version the two share is still measured on
+both. [Supported Versions → Fabric and Quilt](Supported-Versions#fabric-and-quilt)
+has the mechanism and the count.
 
 ## Why NeoForge takes one jar and Forge takes four
 

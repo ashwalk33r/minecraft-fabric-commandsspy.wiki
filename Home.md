@@ -11,11 +11,11 @@ wiki it links there.
 Two things that page will tell you and a contiguous version range will not. CI
 **samples** each declared range rather than enumerating it: a pull request boots
 each band's sample, a manual `workflow_dispatch` run boots the whole declared
-range bar a short list of written exclusions, and 16 (loader, version) pairs sit
+range bar a short list of written exclusions, and 17 (loader, version) pairs sit
 inside a declared range and are booted by no CI event at all — each of them
 excluded on purpose, with a reason the `contracts` job re-checks. And the
 guarantee attaches to the (Minecraft version, Java version) **pair**, not the
-Minecraft version — 121 pairs are re-proven on every pull request, 95 only by a
+Minecraft version — 121 pairs are re-proven on every pull request, 94 only by a
 manual run.
 
 ## Pages
