@@ -18,10 +18,13 @@ kind is a boundary this page explains:
 | **No jar reaches it** | No declared `minecraft_range_*` covers the version. It is outside the product. | The table below |
 | **Declared but never booted** | A jar declares the version, and no CI leg has ever run it. It is inside the product and unproven. | [Supported Versions → Tier 3](Supported-Versions#tier-3--declared-but-never-booted) |
 
-The second kind is larger than the first: **68 (loader, version) pairs sit
-inside a declared range and are booted by no CI event** — 19 Fabric, 19 Quilt,
-15 Forge, 15 NeoForge — against the five boundary rows in the table below.
-Seven of the NeoForge 15 are stable, non-beta lines.
+The second kind is larger than the first, though far less so than it was.
+**15 (loader, version) pairs sit inside a declared range and are booted by no CI
+event** — 2 Fabric, 2 Quilt, 3 Forge, 8 NeoForge — against the five boundary
+rows in the table below. That was 68 before the deep sweep landed
+([#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59)):
+`workflow_dispatch` now boots each band's whole declared range bar its written
+exclusions, and the 15 survivors *are* those exclusions.
 
 An earlier revision of this page listed NeoForge's gaps as "none within
 NeoForge's own range". Read as a boundary statement that was true; read as a
@@ -31,6 +34,58 @@ to the reference page.
 
 CI *samples* each declared range rather than enumerating it, so a version being
 in-range and absent from a boot table means untested, not broken.
+
+### The sampling rule
+
+Where the sample stops is no longer prose. Each band in `tools/gen_matrix.go`
+carries a coverage table with four fields — the `declared` range on the release
+axis this repository names, the `sampled` list every pull request boots, the
+`deep` list `workflow_dispatch` boots, and a written reason for every declared
+version booted by neither — and three checks hold it in place, all offline, all
+in the `contracts` job:
+
+- `deep + excluded == declared`, exactly, per band. A version cannot leave the
+  grid by being deleted from a list; it can only leave by acquiring a reason
+  someone had to type.
+- The emitted grid must boot exactly `sampled` on `pull_request` and exactly
+  `deep` on `workflow_dispatch`, so the table cannot describe a grid the
+  generator does not produce.
+- Every exclusion whose reason is a claim this repository can check gets
+  re-probed: `scripts/test-jar-routing.sh` reads the table back with
+  `go run . gen-matrix --coverage` and checks that each excluded NeoForge line
+  still resolves to a `*-beta` build, and that each excluded Forge version is
+  still unbootable. The day NeoForge promotes one, `contracts` fails rather
+  than the exclusion quietly outliving its reason.
+
+Three situations end up in `excluded`, and the reason says which: the loader
+**refuses** the version, or this harness **gates** it (both re-probeable); the
+loader project **never published a build**, so there is nothing to install at all
+— Forge `1.14` and `1.16`, which are unbootable permanently rather than merely
+unproven, and which no offline check can verify because the promotions feed is a
+network call; or it is a **judgement call** with no executable form, like the
+`26.x` mappings skip on Fabric and Quilt.
+
+A trap worth knowing when reading the harness: `FORGE_EXPECT_REFUSED` is raised
+by absence from the hand-maintained `FORGE_KNOWN_GOOD_*` lists, so it means *"CI
+has not measured this"* rather than *"the loader will refuse this"*. Forge `1.19`
+is the case that separates the two — Forge publishes `41.1.0` for it and would
+load the mod; what excludes it is the shared era-routing gate, which rejects
+`1.19` for a *Fabric* jar-floor reason before any loader routing runs.
+
+The three rules the sample follows, and why they differ per band:
+
+| Band shape | Rule | Why |
+|---|---|---|
+| Cross-major proof — Forge `legacy`, `mc116`, `eventbus7` | Every measured version, sample and deep alike | The claim *is* stability across Forge majors; a floor-and-ceiling pair would not exercise it |
+| Uniform interior — Forge `modern`, Fabric/Quilt `t0`, `mc1192`, `mc114`, `mc26` | Band edges plus era-boundary versions in the sample; the interior in the deep sweep | Mapping regime and EventBus generation are uniform across the range, so a middle failure with both edges passing is not a thing that happens — which argues for not paying per pull request, not for never checking |
+| One band jar — NeoForge | Band edges, NeoForge's own three Java floors, and `1.21.1` as the modpack-dominant interior line; the stable interior in the deep sweep | One jar spans `1.20.2`–`26.2`, so there is no second jar whose overlap could drift |
+
+And the two standing exclusion reasons: **stable NeoForge lines only** (eight
+lines whose newest build is a beta are skipped, because a green CI run should not
+depend on prerelease loader code) and **26.x patch releases excluded on
+Fabric/Quilt** (mapping breaks land on the minor boundaries, and each extra
+version costs a full server download — `docs/version-matrix.md` → *Default e2e
+version list*).
 
 ## Why each boundary exists
 
@@ -154,10 +209,11 @@ delivered in
 
 The sampling rule and its cost are stated at the top of this page;
 [Supported Versions → Tier 3](Supported-Versions#tier-3--declared-but-never-booted)
-lists exactly which versions go unbooted, notes that the denominator itself is
-an open question (issue
-[#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59)),
-and gives the commands to regenerate every count. `make e2e VERSIONS=...
+lists exactly which versions go unbooted and gives the commands to regenerate
+every count. The denominator that count is measured against is settled — every
+release this repository names, with Mojang's release list deciding which
+versions earn a name — and recorded in `docs/version-matrix.md` under
+*What "covered" means*. `make e2e VERSIONS=...
 LOADER=...` runs any of them by hand.
 
 This wiki is a separate git repository with no CI attached, so no check can fail

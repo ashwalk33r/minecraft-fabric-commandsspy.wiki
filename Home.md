@@ -9,11 +9,14 @@ other page here restates it; where a version question comes up elsewhere in this
 wiki it links there.
 
 Two things that page will tell you and a contiguous version range will not. CI
-**samples** each declared range rather than enumerating it, so 68
-(loader, version) pairs sit inside a declared range and are booted by no CI
-event. And the guarantee attaches to the (Minecraft version, Java version)
-**pair**, not the Minecraft version — 119 pairs are re-proven on every pull
-request, 58 only by a manual full run.
+**samples** each declared range rather than enumerating it: a pull request boots
+each band's sample, a manual `workflow_dispatch` run boots the whole declared
+range bar a short list of written exclusions, and 15 (loader, version) pairs sit
+inside a declared range and are booted by no CI event at all — each of them
+excluded on purpose, with a reason the `contracts` job re-checks. And the
+guarantee attaches to the (Minecraft version, Java version) **pair**, not the
+Minecraft version — 119 pairs are re-proven on every pull request, 97 only by a
+manual run.
 
 ## Pages
 
