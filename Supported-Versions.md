@@ -17,7 +17,7 @@ asserted from prose.
 | Date | 2026-08-21 |
 | Result | 196 jobs, 196 success, 0 failed; 182 e2e legs, no `[FAIL]` line in any leg |
 | Durable artefact | `proven.csv` — 182 rows, columns `run,commit,version,loader,java,floor,jar,leg,job,verdict` |
-| Applies to | The grid **as it stood at `858714e`**. The deep sweep that closes [#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59) changed which versions `workflow_dispatch` boots. Rows marked *since the deep sweep* below are read off `gen-matrix` — regenerable, offline, exact — but the legs they add have not yet been executed by any dispatch run. They are scheduled, not proven, until the next one. |
+| Applies to | The grid **as it stood at `858714e`**. Four changes have merged since, and each moved the grid: the Forge refusal guard ([#56](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/56)), Forge `1.21.1` as a band leg ([#57](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/57)), forward-JVM rows for Forge and NeoForge ([#58](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/58)), and the deep sweep ([#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59)). All four are closed and merged; the grid described here is the one at `8dd09ec`. Rows marked *since #56/#57/#58* or *since the deep sweep* below are read off `gen-matrix` — regenerable, offline, exact — but the legs they add have not yet been executed by any run cited on this page. They are scheduled, not proven, until the next one, except where a row says it was booted. |
 
 Run logs on github.com expire around **2026-08-28**. After that the run id
 remains a valid citation but the logs will not resolve; `proven.csv` is the
@@ -34,8 +34,9 @@ time.
 This is structural, not a property of any particular run. Each band in
 `tools/gen_matrix.go` carries a coverage table naming its `sampled` list and its
 `deep` list; floor rows boot the first on `pull_request` and the second on
-`workflow_dispatch`, and forward-JVM rows boot the sample's ends or the whole
-sample. Nothing a pull request boots is ever dropped by the deep sweep — `deep`
+`workflow_dispatch`, and forward-JVM rows boot the sample's ends, the whole
+sample, or — on Forge and NeoForge — one named version on every event. Nothing
+a pull request boots is ever dropped by the deep sweep — `deep`
 is asserted to be a superset of `sampled` — so the pull-request guarantee is a
 floor under the dispatch one:
 
@@ -56,12 +57,18 @@ found: the grid named "full" added no Minecraft versions at all.
 *Since the deep sweep*, the diff touches thirteen rows. The seven new ones are
 floor rows — `mc1192_java17`, `mc114_java8`, `mc114_java17`, `forge_java21`,
 `forge_legacy_java17`, `neo_java21`, `neo_java25` — and every version they add
-is one no pull request boots. Eight rows are still identical between the events
+is one no pull request boots. Ten rows are still identical between the events
 (`mc121_java21`, `mc26_java25`, `mc26_java26`, `t0_java21`,
 `forge_mc116_java8`, `forge_eventbus7_java21`, `forge_eventbus7_java25`,
-`neo_java17`), because those bands already boot their whole declared range bar
-the written exclusions. The totals move from `GATED_PAIRS=75 / TOTAL_JOBS=138`
-to `GATED_PAIRS=131 / TOTAL_JOBS=235`; the pull-request figures did not move.
+`neo_java17`, and the two forward-JVM rows `forge_java26` and `neo_fwd_java25`,
+which run on every event by design), because those bands already boot their
+whole declared range bar the written exclusions. The totals move from
+`GATED_PAIRS=78 / TOTAL_JOBS=142` to `GATED_PAIRS=133 / TOTAL_JOBS=238`.
+
+The deep sweep left the pull-request figures alone; they moved from `75 / 138`
+at `858714e` to `78 / 142` for other reasons — the Forge refusal guard took
+fixed jobs from 24 to 25 (#56), Forge `1.21.1` became a band leg (#57), and the
+two forward-JVM rows added a pair each (#58).
 
 ## How to read the tiers
 
@@ -71,8 +78,8 @@ another; that is the normal case for Fabric and Quilt.
 
 | Tier | Pairs | Meaning |
 |---|---|---|
-| **Tier 1** | 119 | Booted and asserted on every pull request. A regression cannot merge. |
-| **Tier 2** | 58 → **97** *(since the deep sweep)* | Booted only by a manual `workflow_dispatch` run. At `858714e` this was 58 pairs, all Fabric/Quilt, all forward-JVM, **zero Forge, zero NeoForge**. The deep sweep adds 39 more, and they are the opposite shape: floor legs on Minecraft versions no pull request boots, Forge and NeoForge included. Those 39 have not yet been executed by any dispatch run. |
+| **Tier 1** | 119 → **121** *(since #57, #58)* | Booted and asserted on every pull request. A regression cannot merge. The two added are Forge `26.2` on Java 26 and NeoForge `1.21.1` on Java 25 — the two forward-JVM rows; Forge `1.21.1`/21 was already Tier 1 through the config-behaviours leg and simply gained a standard leg. |
+| **Tier 2** | 58 → **96** *(since the deep sweep)* | Booted only by a manual `workflow_dispatch` run. At `858714e` this was 58 pairs, all Fabric/Quilt, all forward-JVM, **zero Forge, zero NeoForge**. The deep sweep adds 38 more, and they are the opposite shape: floor legs on Minecraft versions no pull request boots, Forge and NeoForge included. Those 38 have not yet been executed by any dispatch run. |
 | **Tier 3** | 68 → **15** *(since the deep sweep)* | Inside a declared metadata range, booted by **no CI event**. Every one of the remaining 15 is now a named exclusion in the coverage table in `tools/gen_matrix.go`, carrying a written reason: Fabric and Quilt `26.1.1`/`26.1.2`, Forge `1.14`/`1.16`/`1.19`, and the eight beta-only NeoForge lines. See [The denominator](#the-denominator-settled) for what the count is measured against. |
 
 119 + 58 = 177 in-range `(loader, version, java)` triples. The 182 CSV rows are
@@ -87,9 +94,13 @@ The 182 also reconciles against the grid independently: `gen-matrix` on
 those 24 are e2e legs — 4 gate canaries, 4 config-behaviours legs, 2 refusal
 guards — leaving 14 non-e2e jobs, and 196 − 14 = 182.
 
-*Since the deep sweep* the same arithmetic gives 235 − 14 = 221 legs, so 216
-in-range triples: 119 Tier 1 (unchanged — the pull-request grid did not move)
-and 97 Tier 2.
+*Since the deep sweep* fixed jobs are 25, not 24 — #56 added the Forge refusal
+guard — so 11 of them are e2e legs and the non-e2e remainder is still 14. The
+same arithmetic gives 238 − 14 = 224 legs. Four triples now carry a second leg
+rather than three, because Forge `1.21.1`/21 has a standard leg alongside its
+config-behaviours one, and there are three refusal legs rather than two: 224 − 3
+− 4 = **217 in-range triples**, 121 Tier 1 and 96 Tier 2. On `pull_request` the
+same subtraction gives 142 − 14 − 3 − 4 = 121, which is Tier 1 exactly.
 
 ### CI samples each declared range; it does not enumerate it
 
@@ -168,7 +179,11 @@ Mojang releases the repository does not name.
 | `26.1` | `mc26` | 25 | 25, 26 | — |
 | `26.2` | `mc26` | 25 | 25, 26 | — |
 
-27 versions; 82 Tier 1 pairs (41 Fabric + 41 Quilt) and all 58 Tier 2 pairs (29 + 29).
+27 versions; 82 Tier 1 pairs (41 Fabric + 41 Quilt), and the Tier 2 JVMs column
+above is all 58 of the forward-JVM Tier 2 pairs (29 + 29). *Since the deep
+sweep* each loader has 41 Tier 2 pairs, not 29: the twelve extra are the twelve
+versions named above, each booted at its floor only, and none of them has a row
+in this table.
 
 Notes on individual rows:
 
@@ -200,10 +215,15 @@ jar ships a mixin — leaving ten.
 
 ## Forge
 
-Four jars. Forge legs are floor rows only: no forward-JVM coverage rows exist
-for Forge at any version (issue
-[#58](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/58)),
-so every Forge pair below is Tier 1 and none is Tier 2.
+Four jars. Forge legs are floor rows plus **one** forward-JVM row *(since
+issue [#58](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/58),
+closed)*: `forge_java26` boots `26.2`, the `eventbus7` band's ceiling, on Java
+26. One row rather than one per band, because what it probes is the JVM — and
+because the `modern` band cannot have one at any JVM, which is
+[its own section below](#forge-modern-is-java-21-only). Every version in the
+table below is booted on both events, so every pair there is Tier 1 and none is
+Tier 2; the seven Forge versions the deep sweep adds are Tier 2 and have no row
+here.
 
 The **Jar bytecode floor** column is the Forge jar's own floor, which is what
 `tools/gen_matrix.go` routes on for this loader — not the Minecraft-era Java
@@ -242,7 +262,7 @@ name.
 | `1.20.3` | `legacy` | 17 | 17 | standard |
 | `1.20.4` | `legacy` | 17 | 17, 21 | standard |
 | `1.20.6` | `modern` | 21 | 21 | standard |
-| `1.21.1` | `modern` | 21 | 21 | **config-behaviours only** |
+| `1.21.1` | `modern` | 21 | 21 | standard *(since #57)*, config-behaviours |
 | `1.21.5` | `modern` | 21 | 21 | standard |
 | `1.21.6` | `eventbus7` | 21 | 21 | standard |
 | `1.21.7` | `eventbus7` | 21 | 21 | standard |
@@ -253,44 +273,94 @@ name.
 | `26.1` | `eventbus7` | 21 | 25 | standard |
 | `26.1.1` | `eventbus7` | 21 | 25 | standard |
 | `26.1.2` | `eventbus7` | 21 | 25 | standard |
-| `26.2` | `eventbus7` | 21 | 25 | standard |
+| `26.2` | `eventbus7` | 21 | 25, 26 *(26 in run 32499679004)* | standard |
 
-30 versions, 31 Tier 1 pairs.
+30 versions, 32 Tier 1 pairs.
 
 Notes:
 
-- **`1.20.4` is the only Forge version booted on two JVMs**, and it is not a
-  forward-JVM coverage row. It routes to the `legacy` jar in range
+- **`1.20.4` reaches two JVMs without a forward-JVM row.** It routes to the
+  `legacy` jar in range
   (`--print-forge-routing 1.20.4` → `legacy 0`) and rides both the
   `forge_legacy_java17` job and the `forge_java21` job, which is the legacy
   jar's ceiling exercised on a modern JVM. `tools/gen_matrix.go` keys it on the
   legacy band's presence for exactly that reason.
-- **`1.21.1` is proven only by the config-behaviours leg.** See below.
+- **`1.21.1` is a `modern` band leg on every event**, not only the
+  config-behaviours leg it used to be — issue
+  [#57](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/57), closed.
+  Until that landed its only leg was
+  `e2e config-behaviors (forge) / 1.21.1`, which seeds a non-stock config and
+  asserts four behaviours where a standard leg asserts ten — so the
+  modpack-dominant Forge line was proven against a third of the assertion set
+  and never against the stock config. It now carries both legs.
+  `gen_matrix.go` records that it is sampled *because* it is the line real
+  operators run, not as a mapping-regime probe, so it cannot be tidied back out
+  on the grounds that both band edges already pass.
+- **`26.2` is the only Forge version booted above its floor by a row that
+  exists to do it** — the `forge_java26` row, added by #58. Java 26 is observed,
+  not scheduled: job `e2e 1.21.5, 26.2 java 26 (forge, above floor) / 26.2`
+  succeeded in run **32499679004**, on the #64 branch at `3315129`, before
+  `1.21.5` was dropped from the row. That run is not in this page's provenance
+  and its commit is no longer in history; the next dispatch supersedes it. The
+  `modern` band has no such row and cannot have one.
 
-### Forge 1.21.1 is not equivalent to 1.20.6 or 1.21.5
+### Forge `modern` is Java 21 only
 
-`1.21.1` appears in no Forge band list in `tools/gen_matrix.go`. Its only leg in
-run 32489871115 is `e2e config-behaviors (forge) / 1.21.1`. That leg:
+The `modern` band (`[1.20.6,1.21.6)`) has **no forward-JVM headroom above its
+floor at all** — not "one JVM up works and two do not".
+`net.minecraftforge.bootstrap` 2.1.7 fails module resolution before Minecraft
+starts, because `com.nimbusds.jose.jwt` requires `jdk.crypto.ec`, a JDK module
+**removed in Java 24** (its EC support folded into `java.base`):
 
-- asserts **four** behaviours plus a boot check — mod loaded, blacklisted `list`
-  suppressed, non-blacklisted RCON command still logged, `logArguments=true`
-  logging the arguments — where a standard Forge leg asserts ten plus boot;
-- **seeds `config/commands-spy.json` before the server starts**
-  (`{"blacklist": ["list"], "logArguments": true}`), so it cannot exercise
-  config auto-creation, the config-at-boot assertion, or the default
-  `logArguments=false` path at all.
+```
+java.lang.module.FindException: Module jdk.crypto.ec not found, required by com.nimbusds.jose.jwt
+	at net.minecraftforge.bootstrap@2.1.7/net.minecraftforge.bootstrap.Bootstrap.moduleMain(Bootstrap.java:166)
+```
 
-So the modpack-dominant Forge line is proven under a hand-seeded non-stock
-config, against a third of the default assertion set. It is **not** equivalent
-to `1.20.6` or `1.21.5`. Tracked as issue
-[#57](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/57).
+| Minecraft / band | JVM | Result |
+|---|---|---|
+| `1.21.5`, `modern` | 21 (the band's floor) | **PASS** — the `forge_java21` leg |
+| `1.21.5`, `modern` | 25 | crash, before Minecraft starts |
+| `1.21.5`, `modern` | 26 | same crash, twice in CI |
+| `26.2`, `eventbus7` | 26 | **PASS** — the `forge_java26` leg; a later Forge generation does not have the problem |
+
+The last two rows are the same CI matrix, same JVM, same jar-staging path, in
+run **32499679004** (#64 branch, `3315129`, while `forge_java26` still carried
+both versions):
+
+```
+success   e2e 1.21.5, 26.2 java 26 (forge, above floor) / 26.2
+failure   e2e 1.21.5, 26.2 java 26 (forge, above floor) / 1.21.5
+```
+
+So both halves are measured rather than inferred. `1.21.5` failed on both CI
+runs with the trace above, and a local Java 25 run reproduced it. 21/25/26 is
+the whole ladder above the band's floor, so there is no lower rung to retreat to, and there is no install-time cure — you cannot
+`--add-modules` a module the JDK no longer contains.
+
+**An operator running the `modern` band should run it on Java 21.** The bug is
+upstream Forge's, not this mod's, and it is recorded as a compatibility fact
+rather than as a CI leg: an inverted guard could never change state, and "the
+boot failed" goes green for any failure, including one this mod causes. Tracked
+as issue [#66](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/66),
+the only issue still open on this page, with the full boot table in
+`docs/version-matrix.md` → *The same shape, at the other end: Forge modern on
+Java 24+*. Not yet reported upstream.
 
 ## NeoForge
 
 One band jar, `commandsspy-<ver>+mc1.20.2-26.2-neoforge.jar`. Like Forge, floor
-rows only — no forward-JVM coverage (issue
-[#58](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/58)).
-NeoForge `1.21.1` on Java 25 has never been booted by anything.
+rows plus one forward-JVM row — issue
+[#58](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/58), closed:
+`neo_fwd_java25` boots `1.21.1` on Java 25 on every event. NeoForge's own floor
+for `1.21.1` is 21, so that is a real step up, and it is the combination a
+modpack server most plausibly runs. Unlike the other rows added since
+`858714e`, this one is not merely scheduled — NeoForge `21.1.248` on Minecraft
+`1.21.1` under Java 25 was booted when the row was added and passed the full
+assertion set. It is deliberately *not* folded into `neo_java25`:
+`floors_test.go` pins every `neo_java<N>` row to *every version's NeoForge floor
+is exactly N*, which is the tripwire for an upstream floor moving, and folding
+would have meant weakening that equality on all three floor rows.
 
 Which NeoForge build each Minecraft version installs, and NeoForge's own Java
 floor for it, come from the routing table in `scripts/e2e-run-one.sh`; query it
@@ -311,11 +381,11 @@ beta-only lines, excluded by name with the beta build quoted, and re-probed by
 | `1.20.2` | `20.2.93` | 17 | 17 | standard |
 | `1.20.4` | `20.4.251` | 17 | 17 | standard |
 | `1.20.6` | `20.6.139` | 21 | 21 | standard |
-| `1.21.1` | `21.1.248` | 21 | 21 | standard, config-behaviours |
+| `1.21.1` | `21.1.248` | 21 | 21, 25 *(25 since #58)* | standard, config-behaviours |
 | `1.21.11` | `21.11.45` | 21 | 21 | standard |
 | `26.2` | `26.2.0.64` | 25 | 25 | standard |
 
-6 versions, 6 Tier 1 pairs.
+6 versions, 7 Tier 1 pairs.
 
 ## Coverage percentages across loaders are not comparable
 
@@ -333,11 +403,15 @@ chosen on different arguments, and `tools/gen_matrix.go` states each one:
   proven — SRG member-id stability across Forge majors 37–49 for `legacy`,
   across 28/31/32/33/34/36 for `mc116`, and EventBus-7 registration across
   majors 56–65 for `eventbus7`. A floor-and-ceiling pair would not exercise it.
-  Forge `modern` boots edges only (`1.20.6`, `1.21.5`), because the mapping
-  regime and EventBus generation are uniform inside it.
+  Forge `modern` boots its two edges (`1.20.6`, `1.21.5`) plus `1.21.1` on
+  every event, and the deep sweep boots the band's interior as well. As a
+  mapping-regime probe the edges alone would do, because the mapping regime and
+  EventBus generation are uniform inside the band — `1.21.1` is there for a
+  different reason, that it is the line real servers run.
 - **NeoForge boots the band edges plus the three Java floors NeoForge itself
   changes at** (17 to line 20.4, 21 through 21.11, 25 on 26.x), plus `1.21.1` as
-  the modpack-dominant interior line. `gen_matrix.go` states explicitly that
+  the modpack-dominant interior line, which it also boots one JVM up as its
+  single forward-JVM row. `gen_matrix.go` states explicitly that
   these legs are *not* a cross-major stability proof, "because there is no
   second jar whose overlap could drift". There is only ever one jar; nothing can
   disagree with anything.
@@ -359,14 +433,18 @@ Two distinct states, which this page keeps apart.
 
 ### Refused, by assertion
 
-A real e2e leg boots the version, hands the server the jar an operator would
-actually install, and asserts that the loader **rejects** the mod. This is
-proven behaviour, not an absence.
+A real e2e leg boots the version and asserts that the loader **rejects** the
+mod. This is proven behaviour, not an absence. The two Fabric/Quilt legs hand
+the server the jar an operator would actually install; the Forge leg cannot,
+because no bootable Minecraft version sits in a Forge hole, so it puts the
+mismatch on the other axis and hands `1.21.6` the `modern` jar instead — see
+[below](#uncovered-and-unbootable-by-construction).
 
-| Loader | Minecraft | Job in run 32489871115 | Verdict |
+| Loader | Minecraft | Job (in run 32489871115 unless noted) | Verdict |
 |---|---|---|---|
 | Fabric | `1.19` | `e2e out-of-range refusal (fabric) / 1.19` | `E2E 1.19 PASS fabric-out-of-range-refused-as-expected` |
 | Quilt | `1.19` | `e2e out-of-range refusal (quilt) / 1.19` | `E2E 1.19 PASS fabric-out-of-range-refused-as-expected` |
+| Forge | `1.21.6`, handed the `modern` jar | `e2e out-of-range refusal (forge)` — *added by #56, after that run* | asserts the `modern` jar's `<1.21.6` ceiling: *Mod commandsspy requires minecraft 1.20.6 or above, and below 1.21.6* |
 
 `1.19.0` falls in the crack between `minecraft_range_114` (`>=1.14 <1.19`) and
 `minecraft_range_1192` (`>=1.19.1 <1.20.3`) in `gradle.properties`.
@@ -375,7 +453,7 @@ proven behaviour, not an absence.
 expect-refused flag. Why the boundary sits there:
 [Loader Coverage Gaps](Loader-Coverage-Gaps).
 
-### Uncovered, with the guard written but never run
+### Uncovered, and unbootable by construction
 
 Forge declares no support at `1.17` or `1.20.5` — both sit outside all four
 `minecraft_range_*` keys in `forge/gradle.properties`, between the `mc116`
@@ -388,23 +466,39 @@ scripts/e2e-run-one.sh --print-forge-routing 1.20.5   # -> modern 1
 ```
 
 The trailing `1` is `FORGE_EXPECT_REFUSED`, and `scripts/e2e-entrypoint.sh`
-honours it. **Nothing runs it.** Neither version appears in any band list in
-`tools/gen_matrix.go`, so no CI job ever sets it, and run 32489871115 contains
-no Forge leg at either version. Tracked as issue
-[#56](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/56).
-Until it closes, these two are uncovered rather than proven-refused.
+honours it. **Neither version can carry a boot leg**, and that is not a gap in
+the grid: Forge published no server build for either, which is *why* the holes
+are there, so a leg would die at `no-forge-build-for-version` before a container
+started rather than pass. By construction no bootable Minecraft version lies in
+any Forge hole.
 
-Two further Forge versions would produce a refusal leg rather than a coverage
-leg if added to the grid, so they belong to #56's territory rather than to Tier
-3's coverage argument:
+Issue [#56](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/56),
+which found the guard dead, closed by asserting the same proposition on the
+other axis: hand a version Forge *does* publish for to
+the wrong band's jar. Only one pairing isolates the Minecraft range, because
+every band's `loader_range` mirrors its `minecraft_range` and FML otherwise
+rejects on the language provider without ever reading the Minecraft dependency;
+`modern`'s `loader_range` is `[50,)`, unbounded above, so on `1.21.6` its
+`<1.21.6` ceiling is the only thing left to refuse. That is the
+`e2e out-of-range refusal (forge)` leg in the table above. The offline half —
+both holes and all four declared ranges, read straight out of
+`forge/gradle.properties` — is in `scripts/test-jar-routing.sh` and fails in
+`contracts` before anything is built.
 
-- `1.14` — `--print-forge-routing 1.14` returns `mc116 1`;
-  `FORGE_KNOWN_GOOD_MC116` lists `1.14.4` but not plain `1.14`.
+Two further Forge versions trip the expect-refused flag and are **not** refusal
+candidates, which is a distinction worth keeping because the flag's name invites
+the opposite reading. #56 declined to give either a leg for that reason, and
+they stay in [Tier 3](#tier-3--declared-but-never-booted) with the reasons the
+coverage table now records:
+
+- `1.14` — `--print-forge-routing 1.14` returns `mc116 1`, because
+  `FORGE_KNOWN_GOOD_MC116` lists `1.14.4` but not plain `1.14`. The real reason
+  it cannot run is that Forge published no build for it at all.
 - `1.19` — does not reach the Forge routing table at all. The shared era gate in
   `scripts/e2e-run-one.sh` rejects it first, and the escape hatch is
   `FABRIC_EXPECT_REFUSED=1` — a `FABRIC_`-prefixed variable — even under
   `LOADER=forge`. With it set, `--print-forge-routing 1.19` resolves to
-  `legacy 1`.
+  `legacy 1`. Forge itself publishes `41.1.0` for `1.19` and would load the mod.
 
 ### Below a loader's floor
 
@@ -566,17 +660,21 @@ make e2e VERSIONS="1.21.9" LOADER=neoforge
 ## Known limits of this evidence
 
 Each of these is a real hole in what the tables above prove, not a caveat about
-the mod.
+the mod. Rows marked *closed by* were holes when the previous revision of this
+page was written and are not any more; they stay listed so a reader who saw them
+open can see what happened. **Exactly one is still open, and it is the first
+one.**
 
 | Limit | Effect | Tracked |
 |---|---|---|
-| Forge `1.21.1` has only a config-behaviours leg | The modpack-dominant Forge line is proven under a seeded non-stock config, on 4 of the 10 a standard Forge leg asserts | [#57](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/57) |
-| The Forge out-of-range refusal guard is never exercised | `1.17` and `1.20.5` are uncovered, not proven-refused | [#56](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/56) |
-| Forge and NeoForge have no forward-JVM coverage rows | e.g. NeoForge `1.21.1` on Java 25 has never been booted | [#58](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/58) |
-| Tier 2 is not re-proven per PR | 97 pairs *(since the deep sweep)* can regress silently until the next manual dispatch run — and the 39 the deep sweep added have not been run at all yet | — |
+| **Forge `modern` (1.20.6–1.21.5) is Java 21 only** | Zero forward-JVM headroom: `net.minecraftforge.bootstrap` 2.1.7 cannot resolve modules on Java 24+, measured boot-failed on both 25 and 26. Run that band on Java 21. The `eventbus7` band (26.x) boots Java 26 fine | **[#66](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/66) — open** |
+| Tier 2 is not re-proven per PR | 96 pairs *(since the deep sweep)* can regress silently until the next manual dispatch run — and the 38 the deep sweep added have not been run at all yet | — |
+| Forge `1.21.1` had only a config-behaviours leg | It now has a standard `modern` band leg on every event as well | closed by [#57](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/57) |
+| The Forge out-of-range refusal guard was never exercised | It runs on every non-`push` event, on the one bootable pairing that isolates a Minecraft range — `1.21.6` handed the `modern` jar. `1.17` and `1.20.5` remain unbootable, because Forge published nothing there | closed by [#56](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/56) |
+| Forge and NeoForge had no forward-JVM coverage rows | Each has one now, `forge_java26` and `neo_fwd_java25`; NeoForge `1.21.1` on Java 25 has been booted and passed | closed by [#58](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/58) |
 | Tier 3 is 15 (loader, version) pairs booted by no CI event | Down from 68 at `858714e`. Support there is argued from declared ranges, not measured — but each of the 15 now carries a written reason that `contracts` re-probes | closed by [#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59) |
 | The coverage denominator is now decided | Every release the repository names, with Mojang's release list as an admission rule; recorded in `docs/version-matrix.md` → *What "covered" means* | closed by [#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59) |
-| This wiki is a separate git repo with no CI | Nothing can fail when a number here drifts from the code | [#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59) |
+| This wiki is a separate git repo with no CI | Nothing can fail when a number here drifts from the code — this page has drifted before and did again between `858714e` and `8dd09ec` | raised in [#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59), not fixed |
 
 ### The config-behaviours leg
 
@@ -585,8 +683,9 @@ Fabric/Quilt on `1.21.11`, Forge and NeoForge on `1.21.1`. Each seeds
 `config/commands-spy.json` before boot and swaps in its own four-assertion set,
 because the default assertions all assume the stock config and would be wrong
 against a seeded one. `E2E_CONFIG_VARIANT=1` in `scripts/e2e-entrypoint.sh` is
-the switch. On Fabric, Quilt and NeoForge this leg is *additional* to a standard
-leg at the same version; on Forge it is the only leg.
+the switch. On all four loaders this leg is now *additional* to a standard leg
+at the same version; on Forge it was the only leg until
+[#57](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/57).
 
 ### Quilt below 1.18
 

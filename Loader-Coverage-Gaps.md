@@ -77,7 +77,7 @@ The three rules the sample follows, and why they differ per band:
 | Band shape | Rule | Why |
 |---|---|---|
 | Cross-major proof — Forge `legacy`, `mc116`, `eventbus7` | Every measured version, sample and deep alike | The claim *is* stability across Forge majors; a floor-and-ceiling pair would not exercise it |
-| Uniform interior — Forge `modern`, Fabric/Quilt `t0`, `mc1192`, `mc114`, `mc26` | Band edges plus era-boundary versions in the sample; the interior in the deep sweep | Mapping regime and EventBus generation are uniform across the range, so a middle failure with both edges passing is not a thing that happens — which argues for not paying per pull request, not for never checking |
+| Uniform interior — Forge `modern`, Fabric/Quilt `t0`, `mc1192`, `mc114`, `mc26` | Band edges plus era-boundary versions in the sample; the interior in the deep sweep | Mapping regime and EventBus generation are uniform across the range, so a middle failure with both edges passing is not a thing that happens — which argues for not paying per pull request, not for never checking. Forge `modern` samples one interior version anyway, `1.21.1`, on the separate ground that it is the line real servers run |
 | One band jar — NeoForge | Band edges, NeoForge's own three Java floors, and `1.21.1` as the modpack-dominant interior line; the stable interior in the deep sweep | One jar spans `1.20.2`–`26.2`, so there is no second jar whose overlap could drift |
 
 And the two standing exclusion reasons: **stable NeoForge lines only** (eight
@@ -150,7 +150,8 @@ demands `type`. The versions and builds:
 Because there is only ever one NeoForge jar, there is no second jar whose
 overlap could drift, so the NeoForge legs are deliberately *not* a cross-major
 stability proof — they are the band edges plus the Java floors NeoForge itself
-changes at. The Forge `legacy`, `mc116` and `eventbus7` bands boot every
+changes at, plus `1.21.1`, which is also the one NeoForge version booted above
+its own floor. The Forge `legacy`, `mc116` and `eventbus7` bands boot every
 measured version precisely because cross-major SRG and EventBus stability **is**
 the claim there. Comparing the two loaders' coverage ratios therefore compares
 two different questions; [Supported Versions](Supported-Versions#coverage-percentages-across-loaders-are-not-comparable)

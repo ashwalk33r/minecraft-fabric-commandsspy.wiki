@@ -230,7 +230,7 @@ what, so the next loader's support can follow the same shape.
   NeoForge:** both need version lists the Fabric bands cannot express
   (Forge's four mapping/EventBus eras, NeoForge's 1.20.2 floor), so
   `gen_matrix.go` now emits loader-specific bands of its own
-  (`forge_*`, `neo_java17/21/25`). The rule that generalizes: a loader
+  (`forge_*`, `neo_*`). The rule that generalizes: a loader
   that rides the existing jars stays out of band generation; a loader
   with its own jars and its own version boundaries has to enter it.
 - **CI job-group visibility**: give each loader its own workflow-level

@@ -15,7 +15,7 @@ range bar a short list of written exclusions, and 15 (loader, version) pairs sit
 inside a declared range and are booted by no CI event at all — each of them
 excluded on purpose, with a reason the `contracts` job re-checks. And the
 guarantee attaches to the (Minecraft version, Java version) **pair**, not the
-Minecraft version — 119 pairs are re-proven on every pull request, 97 only by a
+Minecraft version — 121 pairs are re-proven on every pull request, 96 only by a
 manual run.
 
 ## Pages
