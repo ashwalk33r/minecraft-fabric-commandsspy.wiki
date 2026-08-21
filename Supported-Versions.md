@@ -278,9 +278,9 @@ install — see [Tier 3](#tier-3--declared-but-never-booted).
 | `1.20.2` | `legacy` | 17 | 17 | standard |
 | `1.20.3` | `legacy` | 17 | 17 | standard |
 | `1.20.4` | `legacy` | 17 | 17, 21 | standard |
-| `1.20.6` | `modern` | 21 | 21 | standard |
-| `1.21.1` | `modern` | 21 | 21 | standard *(since #57)*, config-behaviours |
-| `1.21.5` | `modern` | 21 | 21 | standard |
+| `1.20.6` | `modern` | 21 | 21 (ceiling, [#66](#forge-modern-is-java-21-only)) | standard |
+| `1.21.1` | `modern` | 21 | 21 (ceiling, [#66](#forge-modern-is-java-21-only)) | standard *(since #57)*, config-behaviours |
+| `1.21.5` | `modern` | 21 | 21 (ceiling, [#66](#forge-modern-is-java-21-only)) | standard |
 | `1.21.6` | `eventbus7` | 21 | 21 | standard |
 | `1.21.7` | `eventbus7` | 21 | 21 | standard |
 | `1.21.8` | `eventbus7` | 21 | 21 | standard |
@@ -707,7 +707,14 @@ make e2e VERSIONS="1.21.9" LOADER=neoforge
 ## Java floors
 
 A Minecraft version has a Java **floor**, not a pin: compatibility with newer
-JVMs is asserted by the grid above, not assumed. The floor table's single
+JVMs is asserted by the grid above, not assumed. One band is the exception,
+and it is a *ceiling*, not a floor: Forge `modern` (`[1.20.6,1.21.6)`) boots
+on Java 21 and nothing above it — see
+[Forge `modern` is Java 21 only](#forge-modern-is-java-21-only). The e2e
+harness refuses a higher JVM there outright, with the verdict
+`above-java-ceiling-21`, rather than letting it fail as a boot timeout;
+`scripts/test-jar-routing.sh` asserts that refusal by running the harness.
+The floor table's single
 executable home is the `case` statement in `scripts/e2e-run-one.sh` (query it
 with `--print-java <version>`); `tools/floors_test.go` pins it against drift.
 

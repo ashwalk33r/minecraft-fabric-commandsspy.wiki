@@ -472,16 +472,20 @@ temporarily widened to `[1.20.3,1.21.6)` so Forge's own metadata gate would
 not be what limited the answer; the shipped range is the narrower one this
 table produced.
 
-| Minecraft | Forge build | Result |
-|---|---|---|
-| 1.20.4 | 49.2.0 | boots, banner logs, then the first executed command throws `NoSuchMethodError: CommandSourceStack.getEntity()` and the server crashes |
-| 1.20.5 | — | Forge publishes no build for 1.20.5 at all |
-| 1.20.6 | 50.2.0 | PASS |
-| 1.21 | 51.0.33 | PASS |
-| 1.21.1 | 52.1.0 | PASS (compile target) |
-| 1.21.3 | 53.1.0 | PASS |
-| 1.21.4 | 54.1.14 | PASS |
-| 1.21.5 | 55.1.0 | PASS |
+| Minecraft | Forge build | Java | Result |
+|---|---|---|---|
+| 1.20.4 | 49.2.0 | 21 | boots, banner logs, then the first executed command throws `NoSuchMethodError: CommandSourceStack.getEntity()` and the server crashes |
+| 1.20.5 | — | 21 | Forge publishes no build for 1.20.5 at all |
+| 1.20.6 | 50.2.0 | 21 | PASS |
+| 1.21 | 51.0.33 | 21 | PASS |
+| 1.21.1 | 52.1.0 | 21 | PASS (compile target) |
+| 1.21.3 | 53.1.0 | 21 | PASS |
+| 1.21.4 | 54.1.14 | 21 | PASS |
+| 1.21.5 | 55.1.0 | 21 | PASS |
+
+Every row above is java 21, and java 21 is also the band's ceiling — the JVM
+axis for this band is a single point. Why: [Supported Versions → Forge `modern`
+is Java 21 only](Supported-Versions#forge-modern-is-java-21-only).
 
 One jar spans Minecraft **1.20.6–1.21.5**: six Minecraft versions across six
 consecutive Forge branches (50, 51, 52, 53, 54, 55). Shipped `mods.toml`
