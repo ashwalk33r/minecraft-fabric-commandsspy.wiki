@@ -170,19 +170,23 @@ the claim there. Comparing the two loaders' coverage ratios therefore compares
 two different questions; [Supported Versions](Supported-Versions#coverage-percentages-across-loaders-are-not-comparable)
 sets the numbers side by side and says why they do not divide.
 
-## Not a coverage gap: the Quilt banner below 1.18
+## Not a coverage gap: the Quilt banner below 1.18.2
 
 On Quilt Loader the mod's `main` entrypoint is never invoked on dedicated
-servers below Minecraft 1.18 — silently, no crash, no exception. **This costs
+servers below Minecraft 1.18.2 — silently, no crash, no exception. **This costs
 the startup banner and nothing else.** Mixins are applied by SpongePowered
 Mixin independently of entrypoint invocation, and the `preLaunch` entrypoint is
 a separate call site that fires on every version, so console, RCON and player
 command logging all pass on every affected version.
 
-The affected set is **four** versions in the matrix — `1.14.4`, `1.15.2`,
-`1.16.5` and `1.17.1`. The gate in `scripts/e2e-entrypoint.sh` is
-`1.14|1.14.*|1.15|1.15.*|1.16|1.16.*|1.17|1.17.*`. Earlier revisions of this
-page listed three, omitting `1.15.2`; that was wrong, and `1.15.2` runs in the
+The affected set is every release from `1.14.4` to `1.18.1` that Quilt publishes
+a build for — four of them (`1.14.4`, `1.15.2`, `1.16.5`, `1.17.1`) in the
+pull-request sample and the rest on the deep sweep. The gate in
+`scripts/e2e-entrypoint.sh` is
+`1.14|1.14.*|1.15|1.15.*|1.16|1.16.*|1.17|1.17.*|1.18|1.18.1`; `1.18` and
+`1.18.1` joined it when the #84 sweep booted them for the first time and found
+the banner missing there too. Earlier revisions of this page listed three
+versions, omitting `1.15.2`; that was wrong, and `1.15.2` runs in the
 `mc114_java8` band on every pull request.
 
 The defect is upstream in quilt-loader's mod-loading pipeline, is not fixable

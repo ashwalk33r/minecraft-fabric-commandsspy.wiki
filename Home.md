@@ -8,15 +8,15 @@ place: [Supported Versions](Supported-Versions).** That page is normative. No
 other page here restates it; where a version question comes up elsewhere in this
 wiki it links there.
 
-Two things that page will tell you and a contiguous version range will not. CI
-**samples** each declared range rather than enumerating it: a pull request boots
-each band's sample, a manual `workflow_dispatch` run boots the whole declared
-range bar a short list of written exclusions, and 17 (loader, version) pairs sit
-inside a declared range and are booted by no CI event at all — each of them
-excluded on purpose, with a reason the `contracts` job re-checks. And the
-guarantee attaches to the (Minecraft version, Java version) **pair**, not the
-Minecraft version — 122 pairs are re-proven on every pull request, 94 only by a
-manual run.
+Two things that page will tell you and a contiguous version range will not. A
+pull request boots each band's **sample**; a manual `workflow_dispatch` run
+boots the **whole declared range** — every Mojang release the jar's metadata
+accepts, which is also every version the project advertises on Modrinth — bar a
+short list of written exclusions. 15 (loader, version) pairs sit inside a
+declared range and are booted by no CI event at all, each excluded on purpose,
+with a reason the `contracts` job re-checks. And the guarantee attaches to the
+(Minecraft version, Java version) **pair**, not the Minecraft version — 122
+pairs are re-proven on every pull request, 111 only by a manual run.
 
 One of those five loaders is not like the others. Babric covers exactly one
 Minecraft version, Beta 1.7.3, and is the only platform where the mod hooks

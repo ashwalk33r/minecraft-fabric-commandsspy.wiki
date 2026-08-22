@@ -81,14 +81,18 @@ Every intermediary member the mc114 hook touches is identical across
 1.14.4–1.18.2, so the compile-against version (1.16.5) does not change the
 output jar.
 
-## Quilt: the pre-1.18 entrypoint gap
+## Quilt: the pre-1.18.2 entrypoint gap
 
 On Quilt Loader, `CommandsSpyFabric.onInitialize()` is **never invoked on
-dedicated servers below Minecraft 1.18** — silently, no crash, no exception.
-e2e-proven with quilt-loader 0.30.0: **four** versions fail — 1.14.4, 1.15.2,
-1.16.5 and 1.17.1; 1.18.2, 1.19.2, 1.19.4, 1.20.2, 1.21.11 pass. All four are
-booted on Quilt in CI and gap-gated there: `scripts/e2e-entrypoint.sh:357`
-matches `1.14*`/`1.15*`/`1.16*`/`1.17*`, and the versions come from
+dedicated servers below Minecraft 1.18.2** — silently, no crash, no exception.
+e2e-proven with quilt-loader 0.30.0: every release Quilt publishes a build for
+between 1.14.4 and 1.18.1 fails — 1.14.4, 1.15, 1.15.1, 1.15.2, 1.16, 1.16.1,
+1.16.2, 1.16.3, 1.16.4, 1.16.5, 1.17, 1.17.1, 1.18, 1.18.1; 1.18.2, 1.19.2,
+1.19.4, 1.20.2, 1.21.11 pass. The boundary read 1.17.1|1.18.2 until the #84
+sweep booted 1.18 and 1.18.1 for the first time (run 32578214596): both are on
+the failing side, and both pass every other assertion. All of them are booted on
+Quilt in CI and gap-gated there: `scripts/e2e-entrypoint.sh` matches
+`1.14*`/`1.15*`/`1.16*`/`1.17*`/`1.18`/`1.18.1`, and the versions come from
 `tools/gen_matrix.go`'s `mc114_java8` (1.14.4, 1.15.2, 1.16.5) and
 `mc114_java17` (1.17.1, 1.18.2) outputs, consumed by the `e2e 1.14-1.16 java 8
 (quilt)` and `e2e 1.17-1.18 java 17 (quilt)` jobs. The boundary is a Minecraft
@@ -133,7 +137,7 @@ here, and that is a property of the loader, not something the mod chooses.
 The default e2e leg cannot see the first consequence. Its config assertion
 (`scripts/e2e-entrypoint.sh:396-405`) runs at the end of the run, after the
 console, unknown-command and RCON commands have already been sent, so on Quilt
-below 1.18 it passes because the first command created the file — not because
+below 1.18.2 it passes because the first command created the file — not because
 boot did. The comment there cites MOD.md's "On startup" promise, but the check
 has never asserted the *startup* half of it, on any loader.
 
@@ -167,7 +171,7 @@ pre-filing checklist because every fact in it goes stale.
 
 These versions stay in the Quilt e2e matrix with every functional assertion
 intact. `scripts/e2e-entrypoint.sh` asserts the banner **expected-absent** on
-`LOADER=quilt` below 1.18 (`QUILT_ENTRYPOINT_GAP`), so CI fails and tells us to
+`LOADER=quilt` below 1.18.2 (`QUILT_ENTRYPOINT_GAP`), so CI fails and tells us to
 update this section the day upstream fixes it. It separately asserts the preLaunch
 line **present** on every Fabric and Quilt leg (`prelaunch-entrypoint-not-invoked`,
 see below), under its own gate rather than `QUILT_ENTRYPOINT_GAP` — the two are
@@ -178,7 +182,7 @@ and that flag's failure text tells whoever sees the `main` gap close to delete i
 
 `preLaunch` is not affected. quilt-loader invokes the
 `net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint` declared in
-`quilt.mod.json` below 1.18 — a different call site from the one the `main` gap
+`quilt.mod.json` below 1.18.2 — a different call site from the one the `main` gap
 lives on: Knot runs preLaunch before the game's main class is loaded, not from
 the EntrypointPatch-injected `Hooks.startServer` path.
 
@@ -189,7 +193,7 @@ same versions are the control — without them a silent Quilt result could not b
 told apart from a broken class or a broken declaration, since Quilt reads
 `quilt.mod.json` and never falls back to `fabric.mod.json` for this jar.
 
-So on Quilt below 1.18 the class is initialised at boot after all, and both
+So on Quilt below 1.18.2 the class is initialised at boot after all, and both
 consequences listed above are the `main` entrypoint's, not the loader's:
 `config/commands-spy.json` is created at startup as MOD.md promises, and a
 malformed config fails at boot rather than on the first command. Only the
@@ -237,7 +241,7 @@ banner works today. The two stages also reach their call sites by different
 routes: `preLaunch` is invoked directly from `Knot.init`, while `main` is
 dispatched from `Hooks.startServer` — which is reached only through the
 `EntrypointPatch` bytecode injection into Minecraft's own main class. So a
-working `preLaunch` below 1.18 shows the entrypoint storage and language-adapter
+working `preLaunch` below 1.18.2 shows the entrypoint storage and language-adapter
 layers are sound there; it does not show that the patch fired or that
 `Hooks.startServer` was reached, and those remain the open suspects.
 
@@ -756,10 +760,13 @@ shipped mod jars are untouched.
 ### Gate 2: measured range
 
 One SRG-renamed jar, booted as a real Forge dedicated server with the full
-e2e assertion set, `minecraft_range` `[1.14,1.17)` (the shipped range — wide
-enough during measurement that mods.toml metadata was never the limiting
-factor, and every measurement inside it passed, so it never needed
-tightening):
+e2e assertion set, `minecraft_range` `[1.14.4,1.17)`. The shipped range was
+`[1.14,1.17)` during this measurement and every measurement inside it passed, so
+mods.toml metadata was never the limiting factor here — but the range extended
+below the measurements, and the #84 sweep booted what it had been claiming:
+Forge published nothing for 1.14/1.14.1, and on 1.14.2/1.14.3 FML refuses the
+jar against its own `forge_range_mc116=[28,37)` (`fml.language.missingversion`).
+The floor now matches the measurement and the loader range at 1.14.4:
 
 | Minecraft | Forge build | Java | Result |
 |---|---|---|---|
