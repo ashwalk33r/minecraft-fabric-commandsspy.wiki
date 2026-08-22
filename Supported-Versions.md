@@ -16,10 +16,10 @@ asserted from prose.
 | Commit | `858714e` (`858714e7c6e7a1c193e856068cbb243ddd38cf99`), branch `main` |
 | Date | 2026-08-21 |
 | Result | 196 jobs, 196 success, 0 failed; 182 e2e legs, no `[FAIL]` line in any leg |
-| Durable artefact | `proven.csv` — 182 rows, columns `run,commit,version,loader,java,floor,jar,leg,job,verdict` |
+| Durable artefact | `proven.csv` — 182 rows, columns `run,commit,version,loader,java,floor,jar,leg,job,verdict`. A green sweep on the current grid produces **240** rows on the same columns |
 | Babric run | GitHub Actions run **32564565629**, workflow `CI`, event `pull_request`, [PR #83](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/83), commit `0cf278833352bb2c8c48ff76f3f57cfadfd90036`, branch `feat/babric-loader-support`, 2026-08-22. 146 jobs: 145 success, 1 skipped, **0 failures**. The skip is `e2e 1.14-1.16 java 8 (fabric, no quilt build)`, the fabric-only `1.14` row, which is deep-only and does not run on a pull request. The Babric leg is job `e2e b1.7.3 java 21 (babric) / b1.7.3`, job id `97011719849` — quoted in full under [Babric](#babric). That branch head is not on `main` yet, which is why the sha is cited here and not in the Applies-to row below: the wiki-links check pins the shas in that row to `main`'s history, deliberately. |
-| #84 sweep | GitHub Actions run **32578214596**, workflow `CI`, event `workflow_dispatch`, [PR #85](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/85), commit `12b6fd2`, branch `i84-publish-versions`, 2026-08-22. **256 jobs, 256 success, 0 failures** — the first grid in which every version any jar's declared range covers is booted or carries a written reason. That branch head is not on `main` yet, which is why the sha is cited here and not in the Applies-to row below; same treatment as the Babric run above. Every count on this page that it moves is recomputed below. |
-| Applies to | The grid **as it stood at `858714e`**, plus the Babric band, whose figures are read off `main` at `fbbda69` with PR #83 applied. Four changes have merged since, and each moved the grid: the Forge refusal guard ([#56](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/56)), Forge `1.21.1` as a band leg ([#57](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/57)), forward-JVM rows for Forge and NeoForge ([#58](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/58)), and the deep sweep ([#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59)). All four are closed and merged; the grid described here is the one at `8dd09ec`. Rows marked *since #56/#57/#58* or *since the deep sweep* below are read off `gen-matrix` — regenerable, offline, exact — but the legs they add have not yet been executed by any run cited on this page. They are scheduled, not proven, until the next one, except where a row says it was booted. The first dispatch on `8dd09ec`, run 32516478415, was not green: it failed one leg, `E2E 1.21.2 java21 FAIL no-forge-build-for-version`, and [#67](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/67) moves Forge `1.21.2` out of the deep list in response. [#70](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/70) fixes the two remaining ways that sweep could not go green: Quilt `1.14`, which Quilt Loader has no build for, and the 1.18/1.18.1 boot budget. The figures below are the post-#67, post-#70 ones. A fifth change has landed since: Babric ([#82](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/82), PR #83), which adds one band, one build job and one e2e caller. Unlike the four above, its leg is not merely scheduled — it was executed and passed in the Babric run, and every count on this page that it moves is recomputed below rather than projected. |
+| #84 sweep | GitHub Actions run **32585754251**, workflow `CI`, event `workflow_dispatch`, commit `9cb6ba1`, branch `main`, 2026-08-22. **256 jobs, 256 success, 0 failures; 240 e2e legs.** The first grid in which every version any jar's declared range covers is booted or carries a written reason — and the first green sweep this page cites off `main` rather than a branch. It is the run behind every count below. (Its branch predecessor, run 32578214596 on [PR #85](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/85), was identical in shape and is superseded by this one.) |
+| Applies to | The grid **as it stands at `9cb6ba1`**, the 1.7.1 release commit on `main`, with [#85](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/85) and [#87](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/87) merged. Every figure on this page is read off that tree and, where it is a boot result, off run 32585754251 above. Earlier revisions of this row described the grid at `858714e` and projected the legs added since; nothing here is projected any more — the sweep that proves them has run, green, on `main`. The Babric figures, once cited off the `feat/babric-loader-support` branch at `fbbda69`, are now part of that same tree and that same run. |
 
 Run logs on github.com expire around **2026-08-28**. After that the run id
 remains a valid citation but the logs will not resolve; `proven.csv` is the
@@ -166,9 +166,18 @@ with a reason: Quilt `1.14`-`1.14.3` (Quilt Loader publishes no build), Forge
 have none.
 
 Of those 15, the ones nobody can install are no longer advertised either: the
-published lists drop them by construction, which is why `mc1.14.x` now ships as
-two Modrinth versions — `fabric` and `fabric,quilt` — with different version
-lists.
+published lists drop them by construction, which is why the `mc1.14.x` jar now
+ships as two Modrinth versions — `+mc1.14.x` (`fabric,quilt`, 15 releases) and
+`+mc1.14.x-fabric` (`fabric`, all 19) — from one file.
+
+**1.7.1 is the first release published this way.** All eleven listings were
+created from `docs/modrinth-versions.tsv`, and the live `game_versions` lists
+were read back and compared against that file — identical, row for row. The
+1.7.0 listings were corrected in place for the two Forge files whose claims
+nothing could install; the Quilt `1.14`-`1.14.3` claim on 1.7.0's `mc1.14.x`
+predates the split and is superseded by 1.7.1 rather than edited, because
+removing it from a published version would have dropped the Fabric users it is
+correct for.
 
 A pull request still boots only the sample, so the distinction this section
 draws is unchanged: **a declared range is what the loader accepts; a booted leg
