@@ -6,13 +6,19 @@ This page records why Quilt Loader support was added to
 `minecraft-fabric-commandsspy`, and generalizes the process into a
 repeatable playbook for adding the *next* loader.
 
-Since it was written the playbook has been run twice more: **Forge**
-(four jars) and **NeoForge** (one band jar) both shipped, so the mod now
-supports four loaders. Which Minecraft and Java versions each of them
-covers is recorded in [Supported Versions](Supported-Versions), not here.
-The Quilt walkthrough below is still the worked example, and Part 1 still
-applies to whatever comes next (Babric/BTA, Ornithe/Legacy Fabric, a
-Java agent).
+Since it was written the playbook has been run three more times:
+**Forge** (four jars), **NeoForge** (one band jar) and **Babric** (one
+jar, one Minecraft version) all shipped, so the mod now supports five
+loaders. Which Minecraft and Java versions each of them covers is
+recorded in [Supported Versions](Supported-Versions), not here. The
+Quilt walkthrough below is still the worked example, and Part 1 still
+applies to whatever comes next (Ornithe/Legacy Fabric, a Java agent).
+
+Babric is the run that stressed Part 1 hardest, and the five entries
+added to the end of Part 3 are its doing. It was the first target with
+no first-party server distribution at all, the first where the *game*
+predated half the things the harness asserts, and the first where two
+loader lineages could load the same artifact.
 
 - **Part 1** is loader-agnostic — read it first for any new loader,
   before touching code.
@@ -233,6 +239,14 @@ what, so the next loader's support can follow the same shape.
   (`forge_*`, `neo_*`). The rule that generalizes: a loader
   that rides the existing jars stays out of band generation; a loader
   with its own jars and its own version boundaries has to enter it.
+  **Babric confirmed the rule at the other extreme**: its own jar, its
+  own Java floor and exactly one version, so it gets a band
+  (`babric_java21`) even though that band can never have more than one
+  entry. Watch the arithmetic when you add one — a new loader moves
+  `TOTAL_JOBS` **twice**, once through its band's pairs and once through
+  the fixed-job count, because its build job joins the fixed set. Babric
+  took fixed jobs 25 → 26 and added one caller pair, for +2 jobs per
+  event.
 - **CI job-group visibility**: give each loader its own workflow-level
   input to the reusable stage workflow (`loader:` as a
   `workflow_call` input, not a `strategy.matrix` dimension inside it),
@@ -312,3 +326,54 @@ gained one column.
   else merges related work while you're mid-implementation), rebase
   onto the moved target rather than pushing a stale base — check
   `git log <local-branch>..origin/main` before opening a PR, not after.
+
+### Five more, from the Babric run
+
+The four above were found by Quilt, Forge and NeoForge — three modern
+loaders on modern Minecraft. Babric is a Fabric fork for a fifteen-year-old
+game, and it broke assumptions none of those three could reach.
+
+- **A target platform may have no first-party server distribution at
+  all.** Before scoping a CI leg, check that the game version's own
+  manifest actually carries a server download — do not assume one exists
+  because every version you have worked with had one. Mojang's
+  `version_manifest_v2` entry for Beta 1.7.3 carries a `client` key and
+  nothing else. If there is no first-party jar, the leg must fetch a
+  hash-pinned artifact from whatever community mirror hosts one, and the
+  wiki must say **whose bytes they are** and that the row drops tier if
+  that mirror disappears. Do not let a single-source dependency ride in
+  as an implementation detail.
+- **Assertions keyed on modern server behaviour silently do not apply on
+  old ones.** An `eula.txt`, an RCON listener, a seconds-formatted ready
+  line and a modern `server.properties` key set are all *assumptions*
+  that four modern loaders never falsified. Beta 1.7.3 has none of them:
+  no EULA file, no RCON at all, `Done (13105814836ns)!` where the matcher
+  expects `Done (12.345s)!`, and fifteen properties keys none of which are
+  the modern ones. Re-derive each against **real output from the actual
+  version**, not by adapting the existing branch by eye. The failure mode
+  is a matcher that never fires, which looks like a broken server rather
+  than a broken assertion.
+- **When a platform lacks a capability another loader's assertion tests,
+  assert the absence rather than skipping the assertion.** A skip is
+  invisible in the normative record — it reads on the wiki as a row that
+  simply is not there. A proven absence is a row, and it fails loudly the
+  day the capability appears. Babric's RCON check asserts no `rcon.*` key
+  in the properties file the server rewrites at boot and nothing answering
+  on the RCON port, and fails as `babric-rcon-appeared-update-docs`.
+- **Pin the loader version in the leg when two lineages can load the same
+  artifact.** Babric's own loader fork is frozen at `0.15.6-babric.2`
+  while the live path serves upstream `0.19.3`, and both will load the
+  jar. Without a pin, drifting onto the frozen fork produces a green leg
+  that proves something other than what was intended. The leg asserts the
+  banner and fails as `babric-loader-version-drift`.
+- **A hardcoded literal that changes across eras is worse than a missing
+  one, because it fails as silence.** The console source name is `CONSOLE`
+  on Beta 1.7.3 and `Server` on 1.14+; both come from the game's own
+  `CommandOutput.getName()`. Ten hardcoded `[Server]` literals in
+  `scripts/e2e-entrypoint.sh` had to be parameterised — and several of the
+  greps were **single-quoted**, so the substitution would not have
+  expanded and the assertion would have matched nothing while reporting
+  nothing wrong. Grep for era-varying literals as a step of its own, and
+  check the quoting of every one you parameterise. The same trap applies
+  downstream: anyone grepping this mod's output across loaders with a
+  pattern written for `[Server]` gets zero Babric matches and no error.

@@ -20,8 +20,8 @@ kind is a boundary this page explains:
 
 The second kind is larger than the first, though far less so than it was.
 **17 (loader, version) pairs sit inside a declared range and are booted by no CI
-event** — 2 Fabric, 3 Quilt, 4 Forge, 8 NeoForge — against the five boundary
-rows in the table below. That was 68 before the deep sweep landed
+event** — 2 Fabric, 3 Quilt, 4 Forge, 8 NeoForge, **0 Babric** — against the six
+boundary rows in the table below. That was 68 before the deep sweep landed
 ([#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59)):
 `workflow_dispatch` now boots each band's whole declared range bar its written
 exclusions, and 16 of the 17 survivors *are* those exclusions. The
@@ -75,13 +75,14 @@ is the case that separates the two — Forge publishes `41.1.0` for it and would
 load the mod; what excludes it is the shared era-routing gate, which rejects
 `1.19` for a *Fabric* jar-floor reason before any loader routing runs.
 
-The three rules the sample follows, and why they differ per band:
+The four rules the sample follows, and why they differ per band:
 
 | Band shape | Rule | Why |
 |---|---|---|
 | Cross-major proof — Forge `legacy`, `mc116`, `eventbus7` | Every measured version, sample and deep alike | The claim *is* stability across Forge majors; a floor-and-ceiling pair would not exercise it |
 | Uniform interior — Forge `modern`, Fabric/Quilt `t0`, `mc1192`, `mc114`, `mc26` | Band edges plus era-boundary versions in the sample; the interior in the deep sweep | Mapping regime and EventBus generation are uniform across the range, so a middle failure with both edges passing is not a thing that happens — which argues for not paying per pull request, not for never checking. Forge `modern` samples one interior version anyway, `1.21.1`, on the separate ground that it is the line real servers run |
 | One band jar — NeoForge | Band edges, NeoForge's own three Java floors, and `1.21.1` as the modpack-dominant interior line; the stable interior in the deep sweep | One jar spans `1.20.2`–`26.2`, so there is no second jar whose overlap could drift |
+| Single-version band — Babric | The one version, on both events. `declared`, `sampled` and `deep` are the same one-element list, so **sample equals deep** and the band is exhaustive by construction | There is nothing to sample. `deep + excluded == declared` holds trivially with `excluded` empty, and the deep sweep adds no leg the pull-request grid does not already boot. A Tier 2 row here would be a row that rots unnoticed on a frozen platform, so the band is Tier 1 on every event instead |
 
 And the two standing exclusion reasons: **stable NeoForge lines only** (eight
 lines whose newest build is a beta are skipped, because a green CI run should not
@@ -99,6 +100,7 @@ default version list](Supported-Versions#the-makefiles-default-version-list)).
 | Forge | `1.20.5` | Forge publishes no build for 1.20.5 at all. This is the one-version gap between the `legacy` jar's 1.20.4 ceiling and the `modern` jar's 1.20.6 floor. | None — same reason as 1.17. |
 | NeoForge | below `1.20.2` | NeoForge does not exist there: `net.neoforged:neoforge` starts at `20.2.12-beta` (Minecraft 1.20.2). 1.20.1 is MinecraftForge 47.1.x, a third and distinct loader contract, served by the Forge `legacy` jar. | None — a permanent floor by construction. |
 | NeoForge | `26.3` and later | Not a defect, just the declared ceiling: `minecraft_range_neo_all` is `[1.20.2,26.3)`. Nothing in the bytecode stops it. | Certain, once 26.3 exists and is measured — a one-line range bump, not a new jar. |
+| Babric | everything except `b1.7.3` | The loader does not exist anywhere else. Babric is a Fabric fork built for Minecraft Beta 1.7.3 and only that version, so this is not a range with edges to widen — it is a single point. `minecraft_range_babric` is the exact string `1.0.0-beta.7.3`, never an interval. `scripts/e2e-run-one.sh` refuses `LOADER=babric` with any other version *and* `b1.7.3` under any other loader; both directions are asserted offline in `scripts/test-jar-routing.sh`. | None — a permanent boundary by construction, the same shape as NeoForge below `1.20.2`. Nothing upstream could move it without Babric becoming a different project. |
 
 Fabric and Quilt share one set of jars: Quilt Loader reads `fabric.mod.json`
 natively, and the bundled `quilt.mod.json` exists so the platform badge is an
@@ -140,6 +142,7 @@ So the mapping picture is the reverse of what this page used to say:
 | Fabric / Quilt | the *toolchain* axis — intermediary mappings, mixin compat levels, bytecode floors | 4 |
 | Forge | the *mapping* axis (SRG ids, then official names) and the *EventBus* axis | 4 |
 | NeoForge | neither | 1 |
+| Babric | nothing — there is one game version, so no axis has a second value | 1 |
 
 The only thing that could have split the NeoForge jar is metadata this repo
 writes itself. FML's mod-metadata contract changed twice — the filename

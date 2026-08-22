@@ -17,7 +17,8 @@ asserted from prose.
 | Date | 2026-08-21 |
 | Result | 196 jobs, 196 success, 0 failed; 182 e2e legs, no `[FAIL]` line in any leg |
 | Durable artefact | `proven.csv` — 182 rows, columns `run,commit,version,loader,java,floor,jar,leg,job,verdict` |
-| Applies to | The grid **as it stood at `858714e`**. Four changes have merged since, and each moved the grid: the Forge refusal guard ([#56](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/56)), Forge `1.21.1` as a band leg ([#57](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/57)), forward-JVM rows for Forge and NeoForge ([#58](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/58)), and the deep sweep ([#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59)). All four are closed and merged; the grid described here is the one at `8dd09ec`. Rows marked *since #56/#57/#58* or *since the deep sweep* below are read off `gen-matrix` — regenerable, offline, exact — but the legs they add have not yet been executed by any run cited on this page. They are scheduled, not proven, until the next one, except where a row says it was booted. The first dispatch on `8dd09ec`, run 32516478415, was not green: it failed one leg, `E2E 1.21.2 java21 FAIL no-forge-build-for-version`, and [#67](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/67) moves Forge `1.21.2` out of the deep list in response. [#70](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/70) fixes the two remaining ways that sweep could not go green: Quilt `1.14`, which Quilt Loader has no build for, and the 1.18/1.18.1 boot budget. The figures below are the post-#67, post-#70 ones. |
+| Babric run | GitHub Actions run **32564565629**, workflow `CI`, event `pull_request`, [PR #83](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/83), commit `0cf278833352bb2c8c48ff76f3f57cfadfd90036`, branch `feat/babric-loader-support`, 2026-08-22. 146 jobs: 145 success, 1 skipped, **0 failures**. The skip is `e2e 1.14-1.16 java 8 (fabric, no quilt build)`, the fabric-only `1.14` row, which is deep-only and does not run on a pull request. The Babric leg is job `e2e b1.7.3 java 21 (babric) / b1.7.3`, job id `97011719849` — quoted in full under [Babric](#babric). That branch head is not on `main` yet, which is why the sha is cited here and not in the Applies-to row below: the wiki-links check pins the shas in that row to `main`'s history, deliberately. |
+| Applies to | The grid **as it stood at `858714e`**, plus the Babric band, whose figures are read off `main` at `fbbda69` with PR #83 applied. Four changes have merged since, and each moved the grid: the Forge refusal guard ([#56](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/56)), Forge `1.21.1` as a band leg ([#57](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/57)), forward-JVM rows for Forge and NeoForge ([#58](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/58)), and the deep sweep ([#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59)). All four are closed and merged; the grid described here is the one at `8dd09ec`. Rows marked *since #56/#57/#58* or *since the deep sweep* below are read off `gen-matrix` — regenerable, offline, exact — but the legs they add have not yet been executed by any run cited on this page. They are scheduled, not proven, until the next one, except where a row says it was booted. The first dispatch on `8dd09ec`, run 32516478415, was not green: it failed one leg, `E2E 1.21.2 java21 FAIL no-forge-build-for-version`, and [#67](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/67) moves Forge `1.21.2` out of the deep list in response. [#70](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/70) fixes the two remaining ways that sweep could not go green: Quilt `1.14`, which Quilt Loader has no build for, and the 1.18/1.18.1 boot budget. The figures below are the post-#67, post-#70 ones. A fifth change has landed since: Babric ([#82](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/82), PR #83), which adds one band, one build job and one e2e caller. Unlike the four above, its leg is not merely scheduled — it was executed and passed in the Babric run, and every count on this page that it moves is recomputed below rather than projected. |
 
 Run logs on github.com expire around **2026-08-28**. After that the run id
 remains a valid citation but the logs will not resolve; `proven.csv` is the
@@ -54,21 +55,38 @@ grid already booted. That was the defect issue
 [#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59)
 found: the grid named "full" added no Minecraft versions at all.
 
-*Since the deep sweep*, the diff touches thirteen rows. The seven new ones are
-floor rows — `mc1192_java17`, `mc114_java8`, `mc114_java17`, `forge_java21`,
-`forge_legacy_java17`, `neo_java21`, `neo_java25` — and every version they add
-is one no pull request boots. Ten rows are still identical between the events
-(`mc121_java21`, `mc26_java25`, `mc26_java26`, `t0_java21`,
-`forge_mc116_java8`, `forge_eventbus7_java21`, `forge_eventbus7_java25`,
-`neo_java17`, and the two forward-JVM rows `forge_java26` and `neo_fwd_java25`,
-which run on every event by design), because those bands already boot their
-whole declared range bar the written exclusions. The totals move from
-`GATED_PAIRS=78 / TOTAL_JOBS=142` to `GATED_PAIRS=132 / TOTAL_JOBS=236`.
+*Since the deep sweep*, the diff touches **fourteen** of the grid's 25 band
+rows. Seven are floor rows — `mc1192_java17`, `mc114_java8`, `mc114_java17`,
+`forge_java21`, `forge_legacy_java17`, `neo_java21`, `neo_java25` — and every
+version they add is one no pull request boots; `mc114_java8_fabric` is the
+fourteenth, the fabric-only `1.14` row [#70](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/70)
+added, empty on `pull_request` and one version on `workflow_dispatch`. (An
+earlier revision of this page said thirteen and listed ten identical; that was
+written before #70 split the row, and is corrected here rather than left to
+drift.) **Eleven** rows are identical between the events — `mc121_java21`,
+`mc26_java25`, `mc26_java26`, `t0_java21`, `forge_mc116_java8`,
+`forge_eventbus7_java21`, `forge_eventbus7_java25`, `neo_java17`, the two
+forward-JVM rows `forge_java26` and `neo_fwd_java25` which run on every event by
+design, and `babric_java21` — because those bands already boot their whole
+declared range bar the written exclusions. `babric_java21` is identical for a
+stronger reason than the rest: its band declares one version, so `declared`,
+`sampled` and `deep` are the same one-element list and the two events cannot
+differ. See [Babric](#babric).
+
+The totals move from `GATED_PAIRS=78 / TOTAL_JOBS=142` to
+`GATED_PAIRS=133 / TOTAL_JOBS=238` on `workflow_dispatch`, and from `78 / 142`
+to `79 / 144` on `pull_request`. Babric contributes exactly one gated pair and
+two jobs on each event: one `build-babric` job and one e2e caller. Adding a
+loader therefore moves `TOTAL_JOBS` twice, in two different places — once in the
+band arithmetic and once in the fixed-job count, which went 25 to 26 when
+`build-babric` joined the nine build jobs. `tools/gen_matrix_test.go` spells the
+split out.
 
 The deep sweep left the pull-request figures alone; they moved from `75 / 138`
 at `858714e` to `78 / 142` for other reasons — the Forge refusal guard took
 fixed jobs from 24 to 25 (#56), Forge `1.21.1` became a band leg (#57), and the
-two forward-JVM rows added a pair each (#58).
+two forward-JVM rows added a pair each (#58) — and then to `79 / 144` when
+Babric landed.
 
 ## How to read the tiers
 
@@ -78,9 +96,9 @@ another; that is the normal case for Fabric and Quilt.
 
 | Tier | Pairs | Meaning |
 |---|---|---|
-| **Tier 1** | 119 → **121** *(since #57, #58)* | Booted and asserted on every pull request. A regression cannot merge. The two added are Forge `26.2` on Java 26 and NeoForge `1.21.1` on Java 25 — the two forward-JVM rows; Forge `1.21.1`/21 was already Tier 1 through the config-behaviours leg and simply gained a standard leg. |
-| **Tier 2** | 58 → **94** *(since the deep sweep)* | Booted only by a manual `workflow_dispatch` run. At `858714e` this was 58 pairs, all Fabric/Quilt, all forward-JVM, **zero Forge, zero NeoForge**. The deep sweep adds 36 more, and they are the opposite shape: floor legs on Minecraft versions no pull request boots, Forge and NeoForge included. None of the 36 has been executed by a green dispatch run; the two that have been executed at all, Forge `1.21.2` and Quilt `1.14`, both failed, which is why this figure is 36 and not 38. |
-| **Tier 3** | 68 → **17** *(since the deep sweep)* | Inside a declared metadata range, booted by **no CI event**. Fabric and Quilt `26.1.1`/`26.1.2`, Forge `1.14`/`1.16`/`1.19`/`1.21.2`, the eight beta-only NeoForge lines, and Quilt `1.14` — the only one of the 17 that is not a `gen_matrix.go` exclusion, because it is a *loader* gap inside a booted band rather than a band-level one. See [The denominator](#the-denominator-settled) for what the count is measured against. |
+| **Tier 1** | 119 → **122** *(since #57, #58, #82)* | Booted and asserted on every pull request. A regression cannot merge. Two of the three added are Forge `26.2` on Java 26 and NeoForge `1.21.1` on Java 25 — the two forward-JVM rows; Forge `1.21.1`/21 was already Tier 1 through the config-behaviours leg and simply gained a standard leg. The third is Babric `b1.7.3` on Java 21, the whole of the Babric band. |
+| **Tier 2** | 58 → **94** *(since the deep sweep; unmoved by #82)* | Booted only by a manual `workflow_dispatch` run. At `858714e` this was 58 pairs, all Fabric/Quilt, all forward-JVM, **zero Forge, zero NeoForge**. The deep sweep adds 36 more, and they are the opposite shape: floor legs on Minecraft versions no pull request boots, Forge and NeoForge included. None of the 36 has been executed by a green dispatch run; the two that have been executed at all, Forge `1.21.2` and Quilt `1.14`, both failed, which is why this figure is 36 and not 38. |
+| **Tier 3** | 68 → **17** *(since the deep sweep; unmoved by #82)* | Inside a declared metadata range, booted by **no CI event**. Babric adds nothing here: its band declares one version and excludes none, so it is exhaustive by construction. Fabric and Quilt `26.1.1`/`26.1.2`, Forge `1.14`/`1.16`/`1.19`/`1.21.2`, the eight beta-only NeoForge lines, and Quilt `1.14` — the only one of the 17 that is not a `gen_matrix.go` exclusion, because it is a *loader* gap inside a booted band rather than a band-level one. See [The denominator](#the-denominator-settled) for what the count is measured against. |
 
 119 + 58 = 177 in-range `(loader, version, java)` triples. The 182 CSV rows are
 those 177, plus two proven-refusal rows (see
@@ -95,13 +113,20 @@ those 24 are e2e legs — 4 gate canaries, 4 config-behaviours legs, 2 refusal
 guards — leaving 14 non-e2e jobs, and 196 − 14 = 182.
 
 *Since the deep sweep* fixed jobs are 25, not 24 — #56 added the Forge refusal
-guard — so 11 of them are e2e legs and the non-e2e remainder is still 14. The
-same arithmetic gives 236 − 14 = 222 legs. Four triples now carry a second leg
-rather than three, because Forge `1.21.1`/21 has a standard leg alongside its
-config-behaviours one, and there are three refusal legs rather than two: 223 − 3
-− 4 = **215 in-range triples**, 121 Tier 1 and 94 Tier 2. A green dispatch run
-should therefore produce a `proven.csv` of 222 rows. On `pull_request` the
-same subtraction gives 142 − 14 − 3 − 4 = 121, which is Tier 1 exactly.
+guard — and *since #82* they are **26**, because `build-babric` joined the nine
+build jobs. Eleven of the 26 are e2e legs (4 gate canaries, 4 config-behaviours
+legs, 3 refusal guards; Babric adds none of these), so the non-e2e remainder is
+**15**. The same arithmetic gives 238 − 15 = **223 legs**. Four triples carry a
+second leg — Forge `1.21.1`/21 has a standard leg alongside its
+config-behaviours one — and there are three refusal legs: 223 − 3 − 4 = **216
+in-range triples**, 122 Tier 1 and 94 Tier 2. A green dispatch run should
+therefore produce a `proven.csv` of 223 rows. On `pull_request` the same
+subtraction gives 144 − 15 − 3 − 4 = **122**, which is Tier 1 exactly.
+
+Babric's single row moves both halves of that by one and nothing else: one e2e
+leg on both events, one non-e2e build job. It carries no gate canary, no
+config-behaviours leg and no refusal guard, so the eleven-e2e-legs figure inside
+the fixed count is unchanged.
 
 ### CI samples each declared range; it does not enumerate it
 
@@ -228,6 +253,12 @@ bare name, `logArguments=false` not leaking arguments, player command attributed
 to the right player, and a silent second player never attributed anything. On
 Forge and NeoForge the `preLaunch` and mixin assertions are skipped — neither
 jar ships a mixin — leaving ten.
+
+Babric skips none of them, and **replaces two**. The RCON assertion becomes a
+proven-absence check and the `preLaunch` assertion becomes a loader-version pin;
+both are asserted rows that fail loudly, not skips. See [Babric](#babric) for
+the verbatim result block and `docs/e2e-harness.md` → "Babric assertion
+differences" for the mechanism.
 
 ## Forge
 
@@ -405,6 +436,156 @@ beta-only lines, excluded by name with the beta build quoted, and re-probed by
 
 6 versions, 7 Tier 1 pairs.
 
+## Babric
+
+One jar, `commandsspy-<ver>+mcb1.7.3-babric.jar`, for one Minecraft version:
+Beta 1.7.3. Babric is a Fabric fork that exists for that version and no other,
+so the version axis has exactly one value and `scripts/e2e-run-one.sh` exits
+non-zero on any other version under `LOADER=babric` — and on `b1.7.3` under any
+other loader. Both directions are asserted.
+
+| Minecraft | Jar | Java floor | Tier 1 JVMs | Tier 2 JVMs |
+|---|---|---|---|---|
+| `b1.7.3` | `babric` | 21 | 21 | — |
+
+1 version, 1 Tier 1 pair, 0 Tier 2 and 0 Tier 3. Regenerate the row with
+`scripts/e2e-run-one.sh --print-routing b1.7.3`, which prints `BABRIC 21`.
+
+The band is single-version: `declared`, `sampled` and `deep` are the same
+one-element list, so the `pull_request` grid and the deep sweep boot the
+identical leg and `deep + excluded == declared` holds trivially. That is the
+intended shape for a Tier 1 single-version band, not a missing entry —
+`tools/gen_matrix_test.go` asserts it directly. Confirm it with
+`cd tools && REPO_ROOT=.. go run . gen-matrix --coverage | grep babric`, which
+prints three lines and no `excluded`.
+
+**This is the only loader where the mod hooks something other than a Brigadier
+dispatcher**, because Beta 1.7.3 has no Brigadier. The two seams are
+`ServerPlayNetworkHandler#handleCommand(String)` for player-typed commands and
+`ServerCommandHandler#executeCommand(Command)` for the console and op path.
+
+### The measurement
+
+Job `e2e b1.7.3 java 21 (babric) / b1.7.3` (job id `97011719849`) in run
+**32564565629**, verbatim:
+
+```
+[e2e] Assertion results:
+  [PASS] mod loaded (Loading CommandsSpy)
+  [PASS] mixin applied (no missing-target report)
+  [PASS] console command logged
+  [PASS] non-existing command logged
+  [PASS] b1.7.3 has no RCON, as expected (asserted absent, not skipped)
+  [PASS] loader version pinned: Beta 1.7.3 on Fabric Loader 0.19.3 (upstream, not the frozen babric fork)
+  [PASS] config/commands-spy.json existed at boot, before any command ran
+  [PASS] config/commands-spy.json auto-created with the documented initial schema
+  [PASS] logArguments=false (default): 'say e2e-args-probe' logged as bare 'say'
+  [PASS] player command logged as [Player: e2e_player1] me
+  [PASS] cross-check: 0 'Player: e2e_player2' lines (silent player never attributed)
+E2E b1.7.3 PASS
+```
+
+and the log lines behind it, from the same job:
+
+```
+2026-08-22 09:24:02 [INFO] Done (15009338025ns)! For help, type "help" or "?"
+[09:24:02] [Server thread/INFO]: [CommandsSpy] [CONSOLE] list
+[09:24:05] [Server thread/INFO]: [CommandsSpy] [CONSOLE] notacommand
+[09:24:07] [Server thread/INFO]: [CommandsSpy] [CONSOLE] say
+[09:24:14] [Server thread/INFO]: [CommandsSpy] [Player: e2e_player1] me
+```
+
+Both log formats are visible there in four lines: the vanilla server writes
+`YYYY-MM-DD HH:MM:SS [INFO]` and the loader writes log4j's
+`[HH:MM:SS] [Server thread/INFO]`, in the same file. The ready line is
+nanoseconds, not seconds — a matcher written as `Done \([\d.]+s\)!` never fires
+here.
+
+### What this row does not cover
+
+Five limits. None is a caveat about the mod; each is a property of Beta 1.7.3 or
+of how its bytes are distributed, and each changes what a downstream consumer of
+the log can assume.
+
+**1. No RCON, structurally.** RCON postdates b1.7.3: there is no `enable-rcon`
+key and no listener to enable. The assertion is not skipped — it is inverted.
+The leg asserts RCON's *absence*, checking that no `rcon.*` key appears in the
+properties file the server rewrites at boot and that nothing answers on the RCON
+port, and fails as `babric-rcon-appeared-update-docs` if either changes. That is
+the `[PASS] b1.7.3 has no RCON, as expected (asserted absent, not skipped)` line
+above, and it is a proven-absence row of the same shape as the two
+[refusal rows](#refused-by-assertion): a positive claim that can go red, not a
+gap in the table.
+
+**2. The command surface is thin, and that is the game, not the mod.** On a
+*vanilla* b1.7.3 server the player seam fires only for `/me`, `/tell`, `/kill`
+and the op set — that is the whole player-reachable command list of the era.
+Mod-added commands are logged **if and only if** the adding mod dispatches after
+`ServerPlayNetworkHandler#handleCommand`. RetroCommands, StationAPI mods and BTA
+all do, so their commands are seen. A mod that registers by another route is
+not. That is the ceiling, and no configuration lifts it: there is no registry to
+enumerate on this version, only a seam to sit in front of.
+
+**3. No UUIDs.** Attribution is `player.name`, a plain `String` — b1.7.3 has no
+player UUIDs at all. Anything downstream that assumes stable identity across a
+rename does not hold on this row. `[Player: e2e_player1]` is a name, and names
+are reusable.
+
+**4. The console source name is `CONSOLE`, not `Server`.** Every other loader on
+this page logs `[CommandsSpy] [Server] list`; Babric logs
+`[CommandsSpy] [CONSOLE] list`. The token is the game's own
+`CommandOutput.getName()`, not the mod's — b1.7.3 vanilla prints
+`CONSOLE: Stopping the server..` for the same reason — and it reaches the log
+through the untouched shared core. The consequence is practical: **a log-grepping
+consumer written against `[Server]` silently matches nothing on this loader.**
+Not fewer lines, no error — zero matches, which reads exactly like a quiet
+server. The harness hit this itself: ten hardcoded `[Server]` literals in
+`scripts/e2e-entrypoint.sh` had to be parameterised, and several of the greps
+were single-quoted, so the substitution would not have expanded and the
+assertion would have silently never matched.
+
+**5. The server jar is not Mojang-signed, and no Mojang b1.7.3 server jar
+exists.** Mojang publishes no b1.7.3 server download at all — the
+`version_manifest_v2` entry for `b1.7.3` carries a `client` key and no `server`
+key. Check it:
+
+```
+curl -s https://piston-meta.mojang.com/v1/packages/44f6969326bd45aa00dcd3c4ca3a7c05ebb24c04/b1.7.3.json \
+  | jq '.downloads | keys'     # ["client"]
+```
+
+(that URL is the one `version_manifest_v2.json` gives for `b1.7.3`.) The harness fetches a hash-pinned jar from `files.betacraft.uk`, a single
+community mirror: size `503100`, sha256
+`033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d`, verified
+after install, with the leg failing as `babric-server-jar-hash-mismatch` on any
+other bytes. **Every other row on this page boots a Mojang-published server.**
+Stated in advance rather than discovered later: **if that mirror disappears,
+this row drops tier** — the hash makes the failure loud, but no hash conjures
+bytes nobody hosts. There is no second source to fall back to.
+
+### Demand, and why no population figure appears here
+
+**No server-count telemetry covers Babric.** bStats plugin id 1 is the
+Bukkit/Spigot/Paper metrics service and structurally cannot observe a Babric
+server, so any share-of-servers figure derived from it measures the instrument
+and not the population. This page does not publish one.
+
+What is measurable is distribution, not population, and it is a different claim:
+
+| Signal | Value | Regenerate |
+|---|---|---|
+| Modrinth projects tagged `babric` | 223 | `curl -s 'https://api.modrinth.com/v2/search?facets=%5B%5B%22categories:babric%22%5D%5D&limit=1' \| jq .total_hits` |
+| …of those, `server_side: required` | 136 | same, adding the `["server_side:required"]` facet |
+| StationAPI downloads | 57,391 | `curl -s https://api.modrinth.com/v2/project/stationapi \| jq .downloads` |
+| RetroCommands downloads | 15,206 | `curl -s https://api.modrinth.com/v2/project/retrocommands \| jq .downloads` |
+| RetroCommands 0.7.5, babric jar vs ornithe jar | 202 vs 32 | per-version download counts on that project's Modrinth page |
+
+Measured 2026-08-22; these are live counters and will move. They say the
+ecosystem exists and skews server-side; they say nothing about how many servers
+run. Why the mod builds against Ornithe and ships a Babric artifact — the 202
+vs 32 split is the short answer — is on
+[Loader Popularity For Servers](Loader-Popularity-For-Servers#babric-the-live-path-is-ornithe).
+
 ## Coverage percentages across loaders are not comparable
 
 | Loader | Booted | Declared | Ratio |
@@ -412,6 +593,12 @@ beta-only lines, excluded by name with the beta build quoted, and re-probed by
 | Fabric / Quilt | 27 | 46 | 59% |
 | Forge | 30 | 45 | 67% |
 | NeoForge | 6 | 21 | 29% |
+| Babric | 1 | 1 | 100% |
+
+Babric's 100% is the clearest illustration of why the column does not compare.
+It is not the best-covered loader; it is the one whose declared range contains a
+single version, so there is nothing a sample could omit. Exhaustive coverage of
+one version is a smaller claim than 59% of forty-six, not a larger one.
 
 Fabric and Quilt still share a row because `1.14`, the one version they do not
 share, is deep-only — on the pull-request sample the two are still identical.
@@ -528,6 +715,12 @@ coverage table now records:
   `20.2.12-beta`. `--print-neo-routing 1.17` prints `unsupported 0`.
 - **Forge below `1.14`** — `1.13.2` is below the harness's own floor, so no
   sub-floor refusal guard exists on that side.
+- **Babric anywhere but `b1.7.3`** — not a floor and not a ceiling but a point.
+  Babric exists for Beta 1.7.3 and no other version, so there is no interval to
+  be inside or outside of. `scripts/e2e-run-one.sh` exits non-zero for
+  `LOADER=babric` with any other version, and for `b1.7.3` under any other
+  loader; `scripts/test-jar-routing.sh` asserts both directions offline. See
+  [Loader Coverage Gaps](Loader-Coverage-Gaps#why-each-boundary-exists).
 
 ## Tier 3 — declared but never booted
 
@@ -617,10 +810,14 @@ band's declared range and deep list, and `1.19.1` in `mc1192`'s.
 
 Under both readings, the counts *since the deep sweep*:
 
-| Reading | Fabric | Quilt | Forge | NeoForge | Total uncovered |
-|---|---|---|---|---|---|
-| **A — every Mojang release in the interval** | 46 → **7** | 46 → **8** | 45 → **9** | 21 → **8** | **32** |
-| **B — every release this repository names** (normative) | 41 → **2** | 41 → **3** | 40 → **4** | 21 → **8** | **17** |
+| Reading | Fabric | Quilt | Forge | NeoForge | Babric | Total uncovered |
+|---|---|---|---|---|---|---|
+| **A — every Mojang release in the interval** | 46 → **7** | 46 → **8** | 45 → **9** | 21 → **8** | 1 → **0** | **32** |
+| **B — every release this repository names** (normative) | 41 → **2** | 41 → **3** | 40 → **4** | 21 → **8** | 1 → **0** | **17** |
+
+Babric is the one loader where the two readings cannot diverge: the interval
+holds one release and the repository names it, so A and B are the same set of
+one and the column is 0 under both. It moves neither total.
 
 The two differ by five versions, the same five for Fabric, Quilt and Forge:
 `1.14.1` `1.14.2` `1.14.3` `1.15` `1.15.1`. They are real Mojang releases inside
@@ -682,6 +879,7 @@ The declared ranges the enumeration runs over:
 | Fabric / Quilt | `gradle.properties` | `minecraft_range_114` `>=1.14 <1.19`, `minecraft_range_1192` `>=1.19.1 <1.20.3`, `minecraft_range_121` `>=1.20.3 <1.22`, `minecraft_range_26` `>=26.1 <26.3` |
 | Forge | `forge/gradle.properties` | `minecraft_range_mc116` `[1.14,1.17)`, `minecraft_range_legacy` `[1.17.1,1.20.5)`, `minecraft_range_modern` `[1.20.6,1.21.6)`, `minecraft_range_eventbus7` `[1.21.6,26.3)` |
 | NeoForge | `neoforge/gradle.properties` | `minecraft_range_neo_all` `[1.20.2,26.3)` |
+| Babric | `babric/gradle.properties` | `minecraft_range_babric` `1.0.0-beta.7.3` — an exact version, not an interval, so there is nothing to enumerate. `java_range_babric` is `21`, `loader_version_babric` is `0.19.3` |
 
 To regenerate: `cd tools && REPO_ROOT=.. go run . gen-matrix --coverage` prints
 the table as `band<TAB>state<TAB>version<TAB>reason`, with one `declared`,
@@ -720,6 +918,7 @@ with `--print-java <version>`); `tools/floors_test.go` pins it against drift.
 
 | MC range | e2e floor JVM | Note |
 |---|---|---|
+| `b1.7.3` (Babric only) | 21 | Not a continuation of the table below — a separate axis. The game is fifteen years older than every other row and would run on Java 6; the floor is 21 because the *jar* is Java 21 bytecode and the loader is upstream Fabric Loader `0.19.3`. `--print-java b1.7.3` returns `21`. Declared `java_range` is exactly `21`, with no forward-JVM row: Java 25 was never measured on this platform, so nothing here claims it |
 | 1.14–1.16.x | 8 | |
 | 1.17.x | 17 | historical floor is 16, but no Temurin 16 JRE image exists; the jar's own `java >=8` guard still admits Java 16 operators |
 | 1.18–1.20.2 | 17 | |
@@ -747,7 +946,17 @@ floor and from the Minecraft range:
 - mc26: >=0.19.3, the verified line for unobfuscated 26.x.
 - mc114: deliberately a high floor (>=0.19.3), the line verified to serve
   working server launchers all the way down to 1.14.4. Do not lower it.
-- All four eras declare the same Quilt Loader floor, `>=0.30.0`, and the same
+- babric: Fabric Loader `0.19.3`, and this one is **pinned, not a floor**. Two
+  different loader lineages can load the same artifact — upstream
+  `net.fabricmc:fabric-loader` and the frozen `0.15.6-babric.2` babric fork — so
+  the e2e leg asserts the banner
+  `Loading Minecraft Beta 1.7.3 with Fabric Loader 0.19.3` and fails as
+  `babric-loader-version-drift` otherwise. Upstream `0.19.3` is what both
+  `meta.babric.glass-launcher.net/v2/versions/loader` and an Ornithe install
+  actually serve. Without the pin, toolchain drift onto the frozen fork would
+  turn a green leg into a passing test of something other than what was
+  intended.
+- All four Fabric/Quilt eras declare the same Quilt Loader floor, `>=0.30.0`, and the same
   Java floor as their Fabric counterpart — Quilt Loader imposes no additional
   JVM floor at any era.
 
@@ -806,6 +1015,9 @@ this repository can close it.
 | Limit | Effect | Tracked |
 |---|---|---|
 | **Forge `modern` (1.20.6–1.21.5) is Java 21 only** | Zero forward-JVM headroom: `net.minecraftforge.bootstrap` 2.1.7 cannot resolve modules on Java 24+, measured boot-failed on both 25 and 26. Run that band on Java 21. The `eventbus7` band (26.x) boots Java 26 fine | [#66](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/66) — closed as documented; the constraint itself is permanent |
+| **The Babric row depends on one community mirror** | `files.betacraft.uk` is the only host of a b1.7.3 server jar; Mojang publishes none. The harness pins size and sha256 and fails loudly on any other bytes, but if that mirror goes away the leg cannot run at all and this row drops tier. Every other row on this page boots a Mojang-published server. Stated in advance, not discovered later | — permanent unless someone publishes a second source |
+| **Babric has no config-behaviours leg** | Its standard leg proves the stock config — created at boot, matching the documented initial schema, `logArguments=false` logging the bare name. A seeded, non-stock config has never been booted on this loader. The other four loaders each have that leg | — |
+| **Babric's command surface is bounded by the game** | The player seam sees `/me`, `/tell`, `/kill` and the op set on a vanilla server, plus any mod that dispatches after `handleCommand`. A mod registering by another route is invisible, and no configuration changes that. Not a defect and not fixable — b1.7.3 has no command registry to enumerate | — |
 | Tier 2 is not re-proven per PR | 94 pairs *(since the deep sweep)* can regress silently until the next manual dispatch run — and the 36 the deep sweep added have not been proven by a green one yet | — |
 | Forge `1.21.1` had only a config-behaviours leg | It now has a standard `modern` band leg on every event as well | closed by [#57](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/57) |
 | The Forge out-of-range refusal guard was never exercised | It runs on every non-`push` event, on the one bootable pairing that isolates a Minecraft range — `1.21.6` handed the `modern` jar. `1.17` and `1.20.5` remain unbootable, because Forge published nothing there | closed by [#56](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/56) |
@@ -821,7 +1033,12 @@ Fabric/Quilt on `1.21.11`, Forge and NeoForge on `1.21.1`. Each seeds
 `config/commands-spy.json` before boot and swaps in its own four-assertion set,
 because the default assertions all assume the stock config and would be wrong
 against a seeded one. `E2E_CONFIG_VARIANT=1` in `scripts/e2e-entrypoint.sh` is
-the switch. On all four loaders this leg is now *additional* to a standard leg
+the switch. Babric has **no** config-behaviours leg; what is proven there is
+narrower, and worth saying rather than leaving to be inferred. Its standard leg
+asserts the stock-config behaviours directly, including that
+`config/commands-spy.json` exists at boot and matches the documented initial
+schema — but a **seeded, non-stock** config has never been exercised on Babric.
+On all four loaders that have the leg, it is now *additional* to a standard leg
 at the same version; on Forge it was the only leg until
 [#57](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/57).
 
@@ -857,12 +1074,16 @@ The unfiled upstream bug report: [docs/quilt-entrypoint-gap-upstream.md](https:/
 | The Forge band and refusal flag | `scripts/e2e-run-one.sh --print-forge-routing <version>` |
 | The NeoForge build and its Java floor | `scripts/e2e-run-one.sh --print-neo-routing <version>` |
 | The whole grid for either event | `cd tools && REPO_ROOT=.. EVENT_NAME=<pull_request\|workflow_dispatch> go run . gen-matrix` |
-| One leg locally | `make e2e VERSIONS="<version>" LOADER=<fabric\|quilt\|forge\|neoforge>` |
+| The Babric band's coverage table | `cd tools && REPO_ROOT=.. go run . gen-matrix --coverage \| grep babric` |
+| One leg locally | `make e2e VERSIONS="<version>" LOADER=<fabric\|quilt\|forge\|neoforge>`, or `make e2e VERSIONS=b1.7.3 LOADER=babric` |
 | A fresh full measurement | dispatch the `CI` workflow manually; `gh run view <id> --json jobs` yields the job names cited here |
 
 Every jar, floor and band in the tables above was cross-checked against these
 commands at `858714e` before publication, with zero mismatches against
-`proven.csv`.
+`proven.csv`. The Babric row and every count it moved were recomputed the same
+way against run 32564565629's tree: `gen-matrix` was run for both events and the
+`GATED_PAIRS` / `TOTAL_JOBS` figures read off its output, not projected from the
+change, and `--print-routing b1.7.3` was run for the jar and floor.
 
 ### Why this page lists commands rather than asking to be trusted
 

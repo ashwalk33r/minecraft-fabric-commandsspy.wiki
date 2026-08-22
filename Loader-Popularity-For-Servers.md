@@ -10,13 +10,13 @@ even be built) and server-side popularity (is anyone running it).
 > **Status update.** This page was written when the mod shipped on
 > Fabric and Quilt only, and its top recommendation was
 > "NeoForge and Forge — largest addressable audience". **That
-> recommendation has been acted on: both now ship.** The mod supports
-> four loaders — Fabric, Quilt, Forge and NeoForge. Which Minecraft and
-> Java versions each one covers is recorded in
+> recommendation has been acted on: both now ship** — and so does the
+> second, Babric. The mod supports **five** loaders — Fabric, Quilt,
+> Forge, NeoForge and Babric. Which Minecraft and Java versions each one
+> covers is recorded in
 > [Supported Versions](Supported-Versions); this page makes no version
-> claims. The remaining candidates below — Babric/BTA, Ornithe/Legacy
-> Fabric, and the Java-agent approach — are untouched and still open
-> questions.
+> claims. The remaining candidates below — Ornithe/Legacy Fabric and the
+> Java-agent approach — are untouched and still open questions.
 
 > **A note on sourcing.** This page carries forward citation markers
 > (`[n]`) from the research pass that produced it, resolving to the
@@ -100,6 +100,41 @@ harder, integration shape. There is currently no dedicated command
 auditing tool for BTA servers[15], so a port would face zero direct
 competition.
 
+### Babric: the live path is Ornithe
+
+Written after the port shipped, because it is what explains the build's
+shape and would otherwise be re-derived by the next reader. The
+assessment above — "shares Fabric's Mixin architecture, a different but
+not harder integration shape" — was right about the *seams* and silent
+about the *toolchain*, which is where the actual cost was.
+
+**Babric's own toolchain is frozen.** Its loader fork's last tag is
+`0.15.6-babric.2` and its last commit is 2024-02-08; its mappings froze
+2023-01-25; `babric-example-mod`, the canonical starting point, was
+archived 2025-11-20; and `barn`, the mappings set, is incomplete — the
+server command classes this mod has to hook are unmapped in it. A port
+built the way the Babric docs describe would be built against a dead
+toolchain against classes it cannot name.
+
+**The live path is Ornithe**, whose Calamus intermediary and biny
+mappings do name those classes, via the Ploceus Gradle plugin. So the
+mod compiles against Ornithe and then *reverse-converts* the output to
+the Babric intermediary namespace, shipping a Babric artifact. `babric`
+today is best understood as a launch patch over upstream Fabric Loader
+`0.19.3` rather than as a separate loader implementation — `0.19.3` is
+what both `meta.babric.glass-launcher.net/v2/versions/loader` and an
+Ornithe install actually serve, and the e2e leg pins it precisely so a
+drift back onto the frozen fork fails by name instead of passing quietly.
+
+**Why ship the Babric artifact rather than an Ornithe one**, when the
+build is Ornithe's: because that is what users install. RetroCommands
+0.7.5 shows 202 downloads of its babric jar against 32 of its ornithe
+jar. Build where the tools are alive; ship where the users are.
+
+The distribution figures behind "the ecosystem exists", and the reason
+this page publishes no server-count percentage for Babric, are in
+[Supported Versions → Babric](Supported-Versions#demand-and-why-no-population-figure-appears-here).
+
 ## Ornithe / Legacy Fabric: technically easy, small audience
 
 Ornithe and Legacy Fabric target historical Fabric-lineage versions —
@@ -169,9 +204,13 @@ audience; Babric/Ornithe communities lean Modrinth/GitHub instead.
    well-documented `CommandEvent` hook, existing but thin competition. Both
    shipped: Forge across four jars, NeoForge in a single band jar. Versions:
    [Supported Versions](Supported-Versions).
-2. **Babric / BTA** — smaller absolute market, but zero existing
-   command-auditing competition and a technically straightforward
-   Mixin-based port.
+2. ~~**Babric / BTA**~~ — **done.** Zero existing command-auditing
+   competition and a Mixin-based port that was straightforward in shape
+   but not in toolchain: one jar, one Minecraft version (`b1.7.3`), one
+   JVM, and the only platform where the mod hooks something other than a
+   Brigadier dispatcher. Versions and the five things the row does not
+   cover: [Supported Versions](Supported-Versions#babric). Why it builds
+   against Ornithe: [below](#babric-the-live-path-is-ornithe).
 3. **Java Agent** — highest effort, but the only option that sidesteps
    loader fragmentation entirely; treat as an R&D track, not a quick win.
 4. **Ornithe / Legacy Fabric** — low priority; do only for completeness,

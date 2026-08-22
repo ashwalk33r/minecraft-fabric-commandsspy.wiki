@@ -1,7 +1,7 @@
 Welcome to the minecraft-fabric-commandsspy wiki.
 
-CommandsSpy ships on four loaders — Fabric, Quilt, Forge and NeoForge — from
-nine jars over one shared implementation.
+CommandsSpy ships on five loaders — Fabric, Quilt, Forge, NeoForge and Babric —
+from ten jars over one shared implementation.
 
 **Which Minecraft, loader and Java versions are supported is recorded in one
 place: [Supported Versions](Supported-Versions).** That page is normative. No
@@ -15,8 +15,15 @@ range bar a short list of written exclusions, and 17 (loader, version) pairs sit
 inside a declared range and are booted by no CI event at all — each of them
 excluded on purpose, with a reason the `contracts` job re-checks. And the
 guarantee attaches to the (Minecraft version, Java version) **pair**, not the
-Minecraft version — 121 pairs are re-proven on every pull request, 94 only by a
+Minecraft version — 122 pairs are re-proven on every pull request, 94 only by a
 manual run.
+
+One of those five loaders is not like the others. Babric covers exactly one
+Minecraft version, Beta 1.7.3, and is the only platform where the mod hooks
+something other than a Brigadier dispatcher — the game predates Brigadier, RCON,
+player UUIDs and Mojang publishing a server jar for it at all. What that row
+does and does not prove is spelled out at
+[Supported Versions → Babric](Supported-Versions#babric).
 
 ## Pages
 
