@@ -18,7 +18,7 @@ asserted from prose.
 | Result | 196 jobs, 196 success, 0 failed; 182 e2e legs, no `[FAIL]` line in any leg |
 | Durable artefact | `proven.csv` — 182 rows, columns `run,commit,version,loader,java,floor,jar,leg,job,verdict`. A green sweep on the grid as it stands with BTA merged produces **247** rows on the same columns; it was 240 before BTA, and 182 in the run this line cites |
 | Babric run | GitHub Actions run **32564565629**, workflow `CI`, event `pull_request`, [PR #83](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/83), commit `0cf278833352bb2c8c48ff76f3f57cfadfd90036`, branch `feat/babric-loader-support`, 2026-08-22. 146 jobs: 145 success, 1 skipped, **0 failures**. The skip is `e2e 1.14-1.16 java 8 (fabric, no quilt build)`, the fabric-only `1.14` row, which is deep-only and does not run on a pull request. The Babric leg is job `e2e b1.7.3 java 21 (babric) / b1.7.3`, job id `97011719849` — quoted in full under [Babric](#babric). That branch head is not on `main` yet, which is why the sha is cited here and not in the Applies-to row below: the wiki-links check pins the shas in that row to `main`'s history, deliberately. |
-| BTA run | GitHub Actions run **`<<RUN_PROVENANCE>>`**, workflow `CI`, event `pull_request`, [PR #91](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/91), branch `feat/bta-loader-support`, 2026-08-24. The BTA legs are the three submatrix jobs of `e2e bta7.3-8.0.1 java 17 (bta)` — `<<RUN_PROVENANCE>>`. As with the Babric row above, that branch head is not on `main`, so no sha for it appears in the Applies-to row below: the wiki-links check pins those shas to `main`'s history, deliberately. The seven-version sweep quoted under [BTA](#bta) is a **local** `make e2e` run and is labelled as one. |
+| BTA run | Two green runs, because the band declares more than a pull request boots. The sample: GitHub Actions run **32739496456**, workflow `CI`, event `pull_request`, [PR #91](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/91), branch `feat/bta-loader-support`, 2026-08-24 — the three submatrix jobs of `e2e bta7.3-8.0.1 java 17 (bta)`, of which `bta7.3` is job `97471855212`. The whole declared list: run **32741435489**, event `workflow_dispatch` on `main` at [`e825067`](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/commit/e825067e63a54c9bfe5e7053ea8a8406796610c1), the squashed merge of that PR — all **seven** BTA legs green, jobs `97486804272` (`bta7.3`), `97486803985`, `97486804679`, `97486804878`, `97486805386`, `97486804948` and `97486805491` (`bta8.0.1`). Every BTA figure on this page is read off those two runs. |
 | #84 sweep | GitHub Actions run **32585754251**, workflow `CI`, event `workflow_dispatch`, commit `9cb6ba1`, branch `main`, 2026-08-22. **256 jobs, 256 success, 0 failures; 240 e2e legs.** The first grid in which every version any jar's declared range covers is booted or carries a written reason — and the first green sweep this page cites off `main` rather than a branch. It is the run behind every count below. (Its branch predecessor, run 32578214596 on [PR #85](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/85), was identical in shape and is superseded by this one.) |
 | Applies to | The grid **as it stands at `9cb6ba1`**, the 1.7.1 release commit on `main`, with [#85](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/85) and [#87](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/87) merged. Every figure on this page is read off that tree and, where it is a boot result, off run 32585754251 above. Earlier revisions of this row described the grid at `858714e` and projected the legs added since; nothing here is projected any more — the sweep that proves them has run, green, on `main`. The Babric figures, once cited off the `feat/babric-loader-support` branch at `fbbda69`, are now part of that same tree and that same run. **The BTA figures are the one exception**, and they are marked where they appear: they are read off the `feat/bta-loader-support` tree, whose grid arithmetic anyone can reproduce offline with `gen-matrix`, and whose boot results are cited to the BTA run above. |
 
@@ -155,8 +155,8 @@ triples, which is Tier 1 exactly. On `workflow_dispatch`, `TOTAL_JOBS=263` gives
 263 − 16 − 3 − 4 = **240**, which is 125 Tier 1 plus 115 Tier 2, and a green
 dispatch run therefore produces a `proven.csv` of 247 rows — those 240, plus the
 three refusal rows and the four triples carrying a second leg. Both `TOTAL_JOBS`
-figures come out of `gen-matrix` offline; the run that boots them is
-`<<RUN_PROVENANCE>>`.
+figures come out of `gen-matrix` offline; the runs that boot them are
+32739496456 (`pull_request`) and 32741435489 (`workflow_dispatch`).
 
 ### CI enumerates each declared range; a pull request still samples it
 
@@ -789,10 +789,12 @@ configure layered mappings in a non-obfuscated environment"* if it does.
 
 ### The measured legs
 
-The green CI run is `<<RUN_PROVENANCE>>`. Below is the **local** `make e2e` sweep
-that preceded it, quoted because it covers all seven declared releases rather
-than the three a pull request boots — every one of them passed. It is a local
-run on one machine and is not a CI citation; the run above is.
+All seven declared releases are booted in CI, not merely locally: run
+**32741435489**, a `workflow_dispatch` sweep on `main`, ran the seven submatrix
+jobs of `e2e bta7.3-8.0.1 java 17 (bta)` and every one of them succeeded. A pull
+request boots three of them (run 32739496456). The verdict block below is the
+local `make e2e` sweep that preceded both, quoted because it prints all seven
+verdicts in one place; the CI jobs above are the citation.
 
 ```
 E2E bta7.3 java17 PASS
@@ -1401,7 +1403,7 @@ this repository can close it.
 | **BTA has no config-behaviours leg** | Same hole as Babric's, for the same reason. Its standard leg proves the stock config; a seeded, non-stock config has never been booted on BTA. Four of the six loaders have that leg | — |
 | **BTA's four oldest releases cannot run above Java 17** | `7.3` through `7.3_03` bundle Mixin 0.8.5, which cannot read Java 21 class files, so HalpLibe — shipped inside BTA's own package, nothing to do with this mod — fails to apply before the server starts. Measured on both sides: 7.3 crashes on 21, and the toolchain spike booted `bta8.0.1` there. The band therefore gets no forward-JVM row at all, because one could only ever cover three of seven | — upstream, and permanent for those packages |
 | **BTA's command surface is bounded by the game** | Inherited from the Beta codebase: `/me`, `/tell`, `/kill` and the op set on a vanilla server, plus whatever mods dispatch through `CommandManager.execute`. Unlike Babric this is a Brigadier registry, so a mod that registers commands properly is seen; a mod that dispatches by another route is not | — |
-| Tier 2 is not re-proven per PR | 115 pairs *(since the #84 sweep, then BTA)* can regress silently until the next manual dispatch run. The first 111 have been proven by a green dispatch — run 32578214596; the four BTA additions by `<<RUN_PROVENANCE>>` | — |
+| Tier 2 is not re-proven per PR | 115 pairs *(since the #84 sweep, then BTA)* can regress silently until the next manual dispatch run. The first 111 have been proven by a green dispatch — run 32578214596; the four BTA additions by run 32741435489 | — |
 | Forge `1.21.1` had only a config-behaviours leg | It now has a standard `modern` band leg on every event as well | closed by [#57](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/57) |
 | The Forge out-of-range refusal guard was never exercised | It runs on every non-`push` event, on the one bootable pairing that isolates a Minecraft range — `1.21.6` handed the `modern` jar. `1.17` and `1.20.5` remain unbootable, because Forge published nothing there | closed by [#56](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/56) |
 | Forge and NeoForge had no forward-JVM coverage rows | Each has one now, `forge_java26` and `neo_fwd_java25`; NeoForge `1.21.1` on Java 25 has been booted and passed | closed by [#58](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/58) |
