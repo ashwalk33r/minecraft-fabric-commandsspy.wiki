@@ -16,10 +16,11 @@ asserted from prose.
 | Commit | `858714e` (`858714e7c6e7a1c193e856068cbb243ddd38cf99`), branch `main` |
 | Date | 2026-08-21 |
 | Result | 196 jobs, 196 success, 0 failed; 182 e2e legs, no `[FAIL]` line in any leg |
-| Durable artefact | `proven.csv` — 182 rows, columns `run,commit,version,loader,java,floor,jar,leg,job,verdict`. A green sweep on the current grid produces **240** rows on the same columns |
+| Durable artefact | `proven.csv` — 182 rows, columns `run,commit,version,loader,java,floor,jar,leg,job,verdict`. A green sweep on the grid as it stands with BTA merged produces **247** rows on the same columns; it was 240 before BTA, and 182 in the run this line cites |
 | Babric run | GitHub Actions run **32564565629**, workflow `CI`, event `pull_request`, [PR #83](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/83), commit `0cf278833352bb2c8c48ff76f3f57cfadfd90036`, branch `feat/babric-loader-support`, 2026-08-22. 146 jobs: 145 success, 1 skipped, **0 failures**. The skip is `e2e 1.14-1.16 java 8 (fabric, no quilt build)`, the fabric-only `1.14` row, which is deep-only and does not run on a pull request. The Babric leg is job `e2e b1.7.3 java 21 (babric) / b1.7.3`, job id `97011719849` — quoted in full under [Babric](#babric). That branch head is not on `main` yet, which is why the sha is cited here and not in the Applies-to row below: the wiki-links check pins the shas in that row to `main`'s history, deliberately. |
+| BTA run | GitHub Actions run **`<<RUN_PROVENANCE>>`**, workflow `CI`, event `pull_request`, [PR #91](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/91), branch `feat/bta-loader-support`, 2026-08-24. The BTA legs are the three submatrix jobs of `e2e bta7.3-8.0.1 java 17 (bta)` — `<<RUN_PROVENANCE>>`. As with the Babric row above, that branch head is not on `main`, so no sha for it appears in the Applies-to row below: the wiki-links check pins those shas to `main`'s history, deliberately. The seven-version sweep quoted under [BTA](#bta) is a **local** `make e2e` run and is labelled as one. |
 | #84 sweep | GitHub Actions run **32585754251**, workflow `CI`, event `workflow_dispatch`, commit `9cb6ba1`, branch `main`, 2026-08-22. **256 jobs, 256 success, 0 failures; 240 e2e legs.** The first grid in which every version any jar's declared range covers is booted or carries a written reason — and the first green sweep this page cites off `main` rather than a branch. It is the run behind every count below. (Its branch predecessor, run 32578214596 on [PR #85](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/85), was identical in shape and is superseded by this one.) |
-| Applies to | The grid **as it stands at `9cb6ba1`**, the 1.7.1 release commit on `main`, with [#85](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/85) and [#87](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/87) merged. Every figure on this page is read off that tree and, where it is a boot result, off run 32585754251 above. Earlier revisions of this row described the grid at `858714e` and projected the legs added since; nothing here is projected any more — the sweep that proves them has run, green, on `main`. The Babric figures, once cited off the `feat/babric-loader-support` branch at `fbbda69`, are now part of that same tree and that same run. |
+| Applies to | The grid **as it stands at `9cb6ba1`**, the 1.7.1 release commit on `main`, with [#85](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/85) and [#87](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/87) merged. Every figure on this page is read off that tree and, where it is a boot result, off run 32585754251 above. Earlier revisions of this row described the grid at `858714e` and projected the legs added since; nothing here is projected any more — the sweep that proves them has run, green, on `main`. The Babric figures, once cited off the `feat/babric-loader-support` branch at `fbbda69`, are now part of that same tree and that same run. **The BTA figures are the one exception**, and they are marked where they appear: they are read off the `feat/bta-loader-support` tree, whose grid arithmetic anyone can reproduce offline with `gen-matrix`, and whose boot results are cited to the BTA run above. |
 
 Run logs on github.com expire around **2026-08-28**. After that the run id
 remains a valid citation but the logs will not resolve; `proven.csv` is the
@@ -56,17 +57,19 @@ grid already booted. That was the defect issue
 [#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59)
 found: the grid named "full" added no Minecraft versions at all.
 
-*Since the #84 sweep*, the diff touches **seventeen** of the grid's 25 band
-rows. Nine are floor rows — `mc1192_java17`, `mc114_java8`, `mc114_java17`,
+*Since the #84 sweep, and BTA*, the diff touches **eighteen** of the grid's 26
+band rows. Ten are floor rows — `mc1192_java17`, `mc114_java8`, `mc114_java17`,
 `mc26_java25`, `mc26_java26`, `forge_java21`, `forge_legacy_java17`,
-`forge_mc116_java8`, `neo_java21` — and every version they add is one no pull
-request boots; `mc114_java8_fabric` is another, the fabric-only row
+`forge_mc116_java8`, `neo_java21`, `bta_java17` — and every version they add is
+one no pull request boots; `mc114_java8_fabric` is another, the fabric-only row
 [#70](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/70) added
 for `1.14` and #85 widened to `1.14`-`1.14.3`, empty on `pull_request` and four
 versions on `workflow_dispatch`. The rest are forward-JVM coverage rows that
 widen from the band's ends to its whole sample. (Earlier revisions of this page
-said thirteen and then fourteen; each was true when written, and the count moves
-whenever a band's deep list grows past its sample.) **Eight** rows are identical
+said thirteen, then fourteen, then seventeen; each was true when written, and the
+count moves whenever a band's deep list grows past its sample. `bta_java17` is
+the most recent to move it: three of BTA's seven declared releases on a pull
+request, all seven on the deep sweep.) **Eight** rows are identical
 between the events — `mc121_java21`, `t0_java21`, `forge_eventbus7_java21`,
 `forge_eventbus7_java25`, `neo_java17`, the two forward-JVM rows `forge_java26`
 and `neo_fwd_java25` which run on every event by design, and `babric_java21` —
@@ -74,17 +77,29 @@ because those bands already boot their whole declared range bar the written
 exclusions on every event. `babric_java21` is identical for a
 stronger reason than the rest: its band declares one version, so `declared`,
 `sampled` and `deep` are the same one-element list and the two events cannot
-differ. See [Babric](#babric).
+differ. See [Babric](#babric). `bta_java17` is the near miss that shows why that
+reason is about the band and not about the platform — BTA is the same era of the
+same game, but it keeps releasing, so its band declares seven versions and
+samples three, and it lands on the differing side. See [BTA](#bta).
 
 The totals move from `GATED_PAIRS=78 / TOTAL_JOBS=142` to
-`GATED_PAIRS=144 / TOTAL_JOBS=255` on `workflow_dispatch` *(133 / 238 before the
-#84 sweep widened the declared lists)*, and from `78 / 142` to `79 / 144` on
-`pull_request`, which #84 left untouched. Babric contributes exactly one gated pair and
+`GATED_PAIRS=151 / TOTAL_JOBS=263` on `workflow_dispatch` *(133 / 238 before the
+#84 sweep widened the declared lists, and 144 / 255 before BTA)*, and from
+`78 / 142` to `82 / 148` on `pull_request`, which #84 left untouched. Babric contributes exactly one gated pair and
 two jobs on each event: one `build-babric` job and one e2e caller. Adding a
 loader therefore moves `TOTAL_JOBS` twice, in two different places — once in the
 band arithmetic and once in the fixed-job count, which went 25 to 26 when
 `build-babric` joined the nine build jobs. `tools/gen_matrix_test.go` spells the
 split out.
+
+BTA moves the same two terms, and it is the first loader to move the band term by
+more than one: **three gated pairs on `pull_request` and seven on
+`workflow_dispatch`**, one caller job each, since like Babric it has no Quilt
+twin — plus one fixed job, `build-bta`, which took the fixed count 26 to 27 and
+the ten build jobs to eleven. That is 79 → 82 and 144 → 148 on a pull request,
+144 → 151 and 255 → 263 on a dispatch. Re-derive either with
+`cd tools && REPO_ROOT=.. EVENT_NAME=<event> go run . gen-matrix`; the pinned
+constants are in `tools/gen_matrix_test.go`.
 
 The deep sweep left the pull-request figures alone; they moved from `75 / 138`
 at `858714e` to `78 / 142` for other reasons — the Forge refusal guard took
@@ -100,9 +115,9 @@ another; that is the normal case for Fabric and Quilt.
 
 | Tier | Pairs | Meaning |
 |---|---|---|
-| **Tier 1** | 119 → **122** *(since #57, #58, #82)* | Booted and asserted on every pull request. A regression cannot merge. Two of the three added are Forge `26.2` on Java 26 and NeoForge `1.21.1` on Java 25 — the two forward-JVM rows; Forge `1.21.1`/21 was already Tier 1 through the config-behaviours leg and simply gained a standard leg. The third is Babric `b1.7.3` on Java 21, the whole of the Babric band. |
-| **Tier 2** | 58 → **111** *(since the #84 sweep)* | Booted only by a manual `workflow_dispatch` run. At `858714e` this was 58 pairs, all Fabric/Quilt, all forward-JVM, **zero Forge, zero NeoForge**. The deep sweep added floor legs on Minecraft versions no pull request boots, Forge and NeoForge included, and #84 added the rest of every declared range on top. Unlike every earlier revision of this row, these have been executed: run 32578214596 is a green `workflow_dispatch` over all of them. |
-| **Tier 3** | 68 → **15** *(since the #84 sweep)* | Inside a declared metadata range, booted by **no CI event**. Babric and Fabric add nothing here: every release in their declared ranges is booted. Quilt `1.14`-`1.14.3`, Forge `1.16`/`1.19`/`1.21.2`, and the eight beta-only NeoForge lines. The four Quilt entries are the only ones that are not `gen_matrix.go` exclusions, because they are a *loader* gap inside a booted band rather than a band-level one. See [The denominator](#the-denominator-settled) for what the count is measured against. |
+| **Tier 1** | 119 → 122 → **125** *(since #57, #58, #82, then BTA)* | Booted and asserted on every pull request. A regression cannot merge. Two of the first three added are Forge `26.2` on Java 26 and NeoForge `1.21.1` on Java 25 — the two forward-JVM rows; Forge `1.21.1`/21 was already Tier 1 through the config-behaviours leg and simply gained a standard leg. The third is Babric `b1.7.3` on Java 21, the whole of the Babric band. The three most recent are BTA's sample — `bta7.3`, `bta7.3_04` and `bta8.0.1`, each on Java 17. |
+| **Tier 2** | 58 → 111 → **115** *(since the #84 sweep, then BTA)* | Booted only by a manual `workflow_dispatch` run. At `858714e` this was 58 pairs, all Fabric/Quilt, all forward-JVM, **zero Forge, zero NeoForge**. The deep sweep added floor legs on Minecraft versions no pull request boots, Forge and NeoForge included, and #84 added the rest of every declared range on top. Unlike every earlier revision of this row, these have been executed: run 32578214596 is a green `workflow_dispatch` over 111 of them. The four added since are the rest of the BTA line — `bta7.3_01`, `bta7.3_02`, `bta7.3_03` and `bta8.0`, at 17 — booted by the deep sweep only. |
+| **Tier 3** | 68 → **15** *(since the #84 sweep; BTA adds none)* | Inside a declared metadata range, booted by **no CI event**. Fabric, Babric and BTA add nothing here: every release in their declared ranges is booted. Quilt `1.14`-`1.14.3`, Forge `1.16`/`1.19`/`1.21.2`, and the eight beta-only NeoForge lines. The four Quilt entries are the only ones that are not `gen_matrix.go` exclusions, because they are a *loader* gap inside a booted band rather than a band-level one. See [The denominator](#the-denominator-settled) for what the count is measured against. |
 
 119 + 58 = 177 in-range `(loader, version, java)` triples. The 182 CSV rows are
 those 177, plus two proven-refusal rows (see
@@ -122,14 +137,26 @@ are not (the quality gate, wiki links, checkstyle/PMD, contracts, unit tests and
 the ten build jobs plus the Build aggregator). Four triples carry a second leg —
 Forge `1.21.1`/21 has a standard leg alongside its config-behaviours one — and
 three legs are refusal guards: 240 − 3 − 4 = **233 in-range triples**, 122 Tier
-1 and 111 Tier 2. A green dispatch run therefore produces a `proven.csv` of 240
-rows. On `pull_request`, `TOTAL_JOBS=144` and the same subtraction gives 144 −
-15 − 3 − 4 = **122**, which is Tier 1 exactly.
+1 and 111 Tier 2. A green dispatch run on that grid therefore produced a `proven.csv`
+of 240 rows. On `pull_request`, `TOTAL_JOBS=144` and the same subtraction gave
+144 − 15 − 3 − 4 = **122**, which was Tier 1 exactly.
 
 Babric's single row moves both halves of that by one and nothing else: one e2e
 leg on both events, one non-e2e build job. It carries no gate canary, no
 config-behaviours leg and no refusal guard, so the eleven-e2e-legs figure inside
 the fixed count is unchanged.
+
+BTA moves them the same way and by more, and the subtraction is worth writing out
+because it is what makes the tier counts above checkable. `build-bta` takes the
+non-e2e fixed jobs 15 → 16; BTA adds no gate canary, no config-behaviours leg and
+no refusal guard, so the three- and four-term corrections are untouched. On
+`pull_request`, `TOTAL_JOBS=148` gives 148 − 16 − 3 − 4 = **125** in-range
+triples, which is Tier 1 exactly. On `workflow_dispatch`, `TOTAL_JOBS=263` gives
+263 − 16 − 3 − 4 = **240**, which is 125 Tier 1 plus 115 Tier 2, and a green
+dispatch run therefore produces a `proven.csv` of 247 rows — those 240, plus the
+three refusal rows and the four triples carrying a second leg. Both `TOTAL_JOBS`
+figures come out of `gen-matrix` offline; the run that boots them is
+`<<RUN_PROVENANCE>>`.
 
 ### CI enumerates each declared range; a pull request still samples it
 
@@ -162,8 +189,8 @@ sweep boots that list bar its written exclusions, and
 `docs/modrinth-versions.tsv` — the published lists, generated from the same
 table — is asserted against it. **15 pairs remain unbooted**, every one of them
 with a reason: Quilt `1.14`-`1.14.3` (Quilt Loader publishes no build), Forge
-`1.16`/`1.19`/`1.21.2`, and eight beta-only NeoForge lines. Fabric and Babric
-have none.
+`1.16`/`1.19`/`1.21.2`, and eight beta-only NeoForge lines. Fabric, Babric and
+BTA have none.
 
 Of those 15, the ones nobody can install are no longer advertised either: the
 published lists drop them by construction, which is why the `mc1.14.x` jar now
@@ -300,6 +327,18 @@ proven-absence check and the `preLaunch` assertion becomes a loader-version pin;
 both are asserted rows that fail loudly, not skips. See [Babric](#babric) for
 the verbatim result block and `docs/e2e-harness.md` → "Babric assertion
 differences" for the mechanism.
+
+BTA makes the same two replacements, so its legs carry the same number of
+measured behaviours as every other loader's. Its version of the second one pins
+the game version and the loader fork in a single line, because BTA's loader
+prints BTA's own release number rather than `b1.7.3`. One assertion is *narrowed*
+rather than replaced: the missing-mixin-target grep is qualified with this mod's
+id there, because BTA is the only platform whose server package ships another
+mod — HalpLibe, in the release zip's own `mods/` — whose client-only mixins warn
+`@Mixin target net.minecraft.client.Minecraft was not found` on every dedicated
+server boot. The unqualified pattern read those as ours and failed a leg whose
+console command demonstrably logged. See [BTA](#bta) and `docs/e2e-harness.md` →
+"BTA assertion differences".
 
 ## Forge
 
@@ -609,7 +648,9 @@ curl -s https://piston-meta.mojang.com/v1/packages/44f6969326bd45aa00dcd3c4ca3a7
 community mirror: size `503100`, sha256
 `033a127e4a25a60b038f15369c89305a3d53752242a1cff11ae964954e79ba4d`, verified
 after install, with the leg failing as `babric-server-jar-hash-mismatch` on any
-other bytes. **Every other row on this page boots a Mojang-published server.**
+other bytes. **Every row on this page except the BTA ones boots a
+Mojang-published server**, and BTA's are BTA's own release packages rather than a
+third party's — see [BTA](#bta).
 Stated in advance rather than discovered later: **if that mirror disappears,
 this row drops tier** — the hash makes the failure loud, but no hash conjures
 bytes nobody hosts. There is no second source to fall back to.
@@ -637,6 +678,247 @@ run. Why the mod builds against Ornithe and ships a Babric artifact — the 202
 vs 32 split is the short answer — is on
 [Loader Popularity For Servers](Loader-Popularity-For-Servers#babric-the-live-path-is-ornithe).
 
+## BTA
+
+One jar, `commandsspy-<ver>+bta7.3-8.0.1-bta.jar`, for **"Better than
+Adventure!"** — a fork of the Minecraft Beta 1.7.3 *game*, not another loader
+for it. BTA ships its own binary, unobfuscated, with its own class layout and
+its own `fabric-loader` fork bundled inside each release package, so the
+[Babric](#babric) jar cannot load on a BTA server and this one cannot load on
+vanilla b1.7.3. Both directions are asserted: `scripts/e2e-run-one.sh` exits
+non-zero for `LOADER=bta` with a non-`bta*` version and for any `bta*` version
+under any other loader, and `scripts/test-jar-routing.sh` runs all four pairings
+offline in `contracts`.
+
+The version axis is BTA's own release line rather than Mojang's, so every token
+carries a `bta` prefix. That is not decoration: a bare `7.3` on an axis whose
+other members are `1.21.11` and `26.2` is unreadable, and one renumbering away
+from a real collision.
+
+**Two spellings of the same seven releases**, and they are not
+interchangeable. The e2e tokens keep BTA's own release names, because they name
+the release asset the harness downloads. `depends.minecraft` cannot: fabric-loader
+**normalizes** a game version before it compares it against a predicate, so
+`7.3_02` is matched as `7.3.2`, and declaring the underscore spelling refused the
+mod outright on four of the seven —
+
+```
+requires version 7.3, version 7.3_02, version 7.3_04, version 7.3_03, version 8.0,
+version 7.3_01 or version 8.0.1 of 'Minecraft' (minecraft),
+but only the wrong version is present: 7.3.4!
+```
+
+`tools/gen_matrix_test.go` derives one spelling from the other
+(`TestBtaDeclaredTokensNormalizeToTheJarPredicate`, against the real
+`bta/gradle.properties`), so the two cannot drift apart.
+
+| e2e token | BTA calls it | `depends.minecraft` sees | Bundled loader fork | Java | Tier |
+|---|---|---|---|---|---|
+| `bta7.3` | `7.3` | `7.3` | `0.15.6-bta.7` | 17 | 1 |
+| `bta7.3_01` | `7.3_01` | `7.3.1` | `0.15.6-bta.7` | 17 | 2 |
+| `bta7.3_02` | `7.3_02` | `7.3.2` | `0.15.6-bta.7` | 17 | 2 |
+| `bta7.3_03` | `7.3_03` | `7.3.3` | `0.15.6-bta.7` | 17 | 2 |
+| `bta7.3_04` | `7.3_04` | `7.3.4` | `0.18.4-bta.10` | 17 | 1 |
+| `bta8.0` | `8.0` | `8.0` | `0.18.4-bta.11` | 17 | 2 |
+| `bta8.0.1` | `8.0.1` | `8.0.1` | `0.18.4-bta.11` | 17 | 1 |
+
+7 versions, 3 Tier 1 pairs, 4 Tier 2 pairs, 0 Tier 3. One JVM, so the tier a row
+sits in is decided entirely by whether it is in the sample. Regenerate the jar
+and floor with `scripts/e2e-run-one.sh --print-routing bta8.0.1`, which prints
+`BTA 17`, and the band with
+`cd tools && REPO_ROOT=.. go run . gen-matrix --coverage | grep bta`, which
+prints seven `declared`, three `sampled`, seven `deep` and no `excluded` line.
+
+The sample buys three distinct facts for three package downloads: `bta7.3` is the
+seam floor, `bta7.3_04` is both the first `bta_fabric_server_` asset name and the
+only underscore build in the sample, so the normalized `7.3.N` predicate is
+exercised on every pull request rather than only on the sweep, and `bta8.0.1` is
+the head, which proves the seam survived a BTA major. Everything else is a patch
+inside an already-proven line, which is what the deep sweep is for.
+
+The list is **enumerated, never an interval.** BTA's version strings are not
+semver — a `>=7.3` predicate is parsed as a `StringVersion` and refuses most of
+the list — and an open range would claim releases no CI leg has booted. Adopting
+a new BTA release is therefore a deliberate edit in four places:
+`bta/gradle.properties`, the `bta` coverage entry in `tools/gen_matrix.go`, the
+pinned package table in `scripts/e2e-run-one.sh`, and this page. Prereleases are
+never declared, booted or published, for the same reason the NeoForge band skips
+beta builds.
+
+### The floor is BTA 7.3, and it is a seam fact
+
+`net/minecraft/core/net/command/CommandManager.class` — the Brigadier dispatcher
+this jar's single mixin targets — is absent from the BTA 7.1 and 7.2 server jars,
+which carry the pre-Brigadier `Command`/`CommandHandler` pair instead. There is
+nothing to inject into below 7.3, so the floor is the seam's, not a sampling
+decision. Regenerate it against any BTA server jar:
+
+```bash
+unzip -l bta-<ver>-server.jar | grep -c 'core/net/command/CommandManager\.class'
+```
+
+`0` on 7.1 and 7.2, `1` from 7.3 on.
+
+### One mixin, because BTA has Brigadier
+
+Babric needs two hooks because vanilla Beta 1.7.3 has no command registry at all.
+BTA added one, and **both dispatch paths converge on a single method**:
+
+```
+net.minecraft.core.net.command.CommandManager#execute(String, CommandSource) -> int
+```
+
+- player-typed — `PacketHandlerServer#handleMessage` tests the leading slash and
+  calls `handleSlashCommand`, which calls
+  `execute(message.substring(1), new ServerCommandSource(server, player))`. The
+  slash is stripped by the game, before the mod sees the line.
+- console — `MinecraftServer`'s command queue drains into the same `execute` with
+  a `ConsoleCommandSource`.
+
+Both were read out of the shipped server jars with `javap -c` on 7.3 and on
+8.0.1. The packet handler's own method name moved across the line —
+`handleChat(PacketChat)` on 7.3, `handleMessage(PacketMessage)` on 8.0.1 — which
+is exactly why the mixin targets `CommandManager` and not the packet handler, and
+why one jar covers the whole declared range.
+
+The mixin sets `remap = false`: BTA is distributed unobfuscated, there is no
+intermediary namespace, and the loader prints `Mappings not present!` at boot.
+Nothing else in this repository builds that way — the `bta/` Gradle build
+declares no `mappings` at all, because this Loom line fails with *"Cannot
+configure layered mappings in a non-obfuscated environment"* if it does.
+
+### The measured legs
+
+The green CI run is `<<RUN_PROVENANCE>>`. Below is the **local** `make e2e` sweep
+that preceded it, quoted because it covers all seven declared releases rather
+than the three a pull request boots — every one of them passed. It is a local
+run on one machine and is not a CI citation; the run above is.
+
+```
+E2E bta7.3 java17 PASS
+E2E bta7.3_01 java17 PASS
+E2E bta7.3_02 java17 PASS
+E2E bta7.3_03 java17 PASS
+E2E bta7.3_04 java17 PASS
+E2E bta8.0 java17 PASS
+E2E bta8.0.1 java17 PASS
+```
+
+The assertion block, from the `bta7.3` leg of that sweep — the oldest package,
+the oldest loader fork, and the one furthest from what the jar was compiled
+against:
+
+```
+[e2e] Assertion results:
+  [PASS] mod loaded (Loading CommandsSpy)
+  [PASS] mixin applied (no missing-target report)
+  [PASS] console command logged
+  [PASS] non-existing command logged
+  [PASS] bta7.3 has no RCON, as expected (asserted absent, not skipped)
+  [PASS] game+loader pinned: BTA 7.3 on Fabric Loader 0.15.6-bta.7
+  [PASS] config/commands-spy.json existed at boot, before any command ran
+  [PASS] config/commands-spy.json auto-created with the documented initial schema
+  [PASS] logArguments=false (default): 'say e2e-args-probe' logged as bare 'say'
+  [PASS] player command logged as [Player: e2e_player1] me
+  [PASS] cross-check: 0 'Player: e2e_player2' lines (silent player never attributed)
+E2E bta7.3 PASS
+```
+
+Same shape as [Babric's](#the-measurement): eleven rows, with RCON inverted to a
+proven absence and the `preLaunch` row replaced by a platform pin. BTA's pin is
+worth one line more than Babric's, because it proves two things in one grep. The
+loader prints **BTA's** game version, not `b1.7.3`:
+
+```
+[14:24:09] [main/INFO]: Loading Minecraft 7.3 with Fabric Loader 0.15.6-bta.7
+```
+
+so a single line establishes that the leg booted the release it claims *and* the
+loader fork that release's package is pinned to. Both come out of the same zip,
+and a re-cut release could move either, which is why the pin is per version and
+lives in the package table beside the sha256 rather than as one constant. It
+fails as `bta-loader-version-drift`.
+
+### Java 17 is the JVM the band boots, and on four releases it is a ceiling
+
+The game's own classes are Java 8 bytecode. 17 is what the loader stack imposes:
+BTA's fork sets the Mixin compatibility level to `JAVA_17` itself
+(`Compatibility level set to JAVA_17` in the boot log above), the jar is compiled
+at 17, and BTA's own documentation points operators at OpenJDK 17.
+
+On the four releases that bundle `0.15.6-bta.7` it is also a **ceiling**, and the
+crash has nothing to do with this mod. Those packages carry
+`sponge-mixin 0.12.4+mixin.0.8.5`, and Mixin 0.8.5 predates Java 21 class files,
+so HalpLibe — which BTA's own release package ships in `mods/` — fails to apply
+before the server starts:
+
+```
+Error loading class: java/lang/invoke/LambdaMetafactory
+    (java.lang.IllegalArgumentException: Unsupported class file major version 65)
+MixinPreProcessorException: Attach error for halplibe.mixins.json:MinecraftServerMixin
+```
+
+Measured on both sides: BTA 7.3 crashes on Java 21, and the toolchain spike
+booted `bta8.0.1` — whose package carries Mixin 0.8.7 — on 21, where it logged a
+console command and a player-typed one. The
+harness encodes the ceiling in `scripts/e2e-run-one.sh` as
+`CEILING_JAVA=17` for `bta7.3` and `bta7.3_0[1-3]`, so a higher JVM is refused
+outright rather than failing as a boot timeout. The band has **no forward-JVM
+row**: it could only ever cover three of the seven releases, and a row that
+boots half a band is a weaker claim than the ceiling it would sit above.
+
+### What the BTA rows do not cover
+
+Five limits. None is a caveat about the mod; each is a property of BTA or of how
+its bytes are distributed.
+
+**1. No RCON.** BTA forked the pre-RCON Beta codebase and never added it back:
+neither the `server.properties` its package ships nor the one the server rewrites
+at boot carries an `rcon.*` key. As on Babric the assertion is inverted rather
+than skipped — the leg asserts RCON's absence *and* that nothing answers on the
+RCON port, and fails as `bta-rcon-appeared-update-docs` if either changes. The
+name says *update docs* because if RCON ever appears, this page is what is wrong.
+
+**2. The server packages are GitHub release assets, not a first-party
+distribution with a manifest CI can verify.** Each of the seven is pinned by URL
+and sha256 in `scripts/e2e-run-one.sh`, the hash is re-checked on cache hits, and
+a mismatch fails the leg as `bta-package-hash-mismatch`. The asset name changes
+mid-history — `bta_babric_server_<v>.zip` through `7.3_03`,
+`bta_fabric_server_<v>.zip` from `7.3_04` — which is why the table carries whole
+filenames rather than composing them from the version, and why "latest" is never
+resolved. This is a lighter version of Babric's single-mirror problem rather than
+the same one: the packages are BTA's own, published by the project, but they are
+still not bytes anyone else hosts.
+
+**3. No config-behaviours leg.** The standard leg proves the stock config —
+created at boot, matching the documented initial schema, `logArguments=false`
+logging the bare name. A **seeded, non-stock** config has never been booted on
+BTA. Four of the six loaders have that leg; BTA and Babric do not.
+
+**4. The console source name is `Server`,** like every modern loader and unlike
+Babric's `CONSOLE`. Two neighbouring Beta-1.7.3-era platforms disagreeing on that
+token is exactly the sort of thing that rots silently, so
+`scripts/test-jar-routing.sh` pins both. The practical consequence is the
+cheerful one: a log-grepping consumer written against `[Server]` works here
+unchanged, and only Babric needs a second pattern.
+
+**5. Player attribution is a name, not a UUID.** BTA carries UUIDs internally —
+its login packet has one — but the mod logs `CommandSource#getName()`, reaching
+the log through the untouched shared core. `[Player: e2e_player1]` is a name, and
+names are reusable.
+
+One more thing worth stating because it bounds what the player-typed leg proves:
+**a vanilla BTA server never logs a command line itself**, only chat. The
+assertion therefore reads CommandsSpy's own output, which is the point of the
+leg. Getting a player onto the server needed a second bot — BTA keeps Beta's
+framing (bare id byte, big-endian, no length prefix, no compression) and changes
+almost everything else, including a wire protocol number that moves every
+release (`29472`, `29441`, `29442`, `29443`, `29444`, `32768`, `32769`, read out
+of `PacketHandlerLogin`'s own equality check with `javap`). `tools/bta.go` speaks
+it, and the number is per version in the same pinned package table as the sha256:
+hardcoding the head's `32769` would have quietly reduced the player leg to a boot
+test on the other six.
+
 ## Coverage percentages across loaders are not comparable
 
 Two columns, because the two events prove different things. **PR** is the
@@ -650,6 +932,7 @@ sample every pull request re-proves; **sweep** is what a green
 | Forge | 30 | 38 | 41 | 93% |
 | NeoForge | 6 | 13 | 21 | 62% |
 | Babric | 1 | 1 | 1 | 100% |
+| BTA | 3 | 7 | 7 | 100% |
 
 Babric's 100% is the clearest illustration of why the column does not compare.
 It is not the best-covered loader; it is the one whose declared range contains a
@@ -661,6 +944,15 @@ not a larger one — and Fabric's 100% is not a claim that every release was
 Fabric and Quilt share the PR column because the four versions they do not share
 (`1.14`-`1.14.3`) are deep-only. On `workflow_dispatch` they part: 46 versions
 to Quilt's 42.
+
+BTA's 100% is a third kind again, and it is the weakest of the three even though
+the figure is the largest. Its denominator is not a Mojang interval and not a
+single point: it is seven release names typed into `bta/gradle.properties` by
+hand, because BTA's version strings are not semver and a predicate cannot
+enumerate them. So the ratio says the deep sweep boots every release the jar
+*claims*, which is the invariant this project holds everywhere — it does not say
+the jar claims every release BTA has published. What keeps those two honest is
+that adding a release is a four-place edit, not a range bump; see [BTA](#bta).
 
 Reading those three numbers against each other is a mistake. The legs are
 chosen on different arguments, and `tools/gen_matrix.go` states each one:
@@ -782,6 +1074,20 @@ coverage table now records:
   `LOADER=babric` with any other version, and for `b1.7.3` under any other
   loader; `scripts/test-jar-routing.sh` asserts both directions offline. See
   [Loader Coverage Gaps](Loader-Coverage-Gaps#why-each-boundary-exists).
+- **BTA below `7.3`** — a real floor, and the only one on this page set by the
+  absence of a *class* rather than by a loader's release history.
+  `net/minecraft/core/net/command/CommandManager.class` is not in the BTA 7.1 or
+  7.2 server jars, so the mixin has no target there. `unzip -l
+  bta-<ver>-server.jar | grep -c 'core/net/command/CommandManager\.class'`
+  regenerates it. Neither version is declared, so no leg and no refusal guard
+  exists for them; what is asserted is the enumerated list itself, which fails as
+  `bta-undeclared-version` for anything outside it.
+- **BTA and non-BTA versions are inseparable in both directions**, like Babric's
+  point but for a different reason: BTA is a fork of the game, so a BTA server
+  cannot load the Babric jar and a vanilla b1.7.3 server cannot load the BTA one.
+  `scripts/e2e-run-one.sh` refuses `LOADER=bta` with a non-`bta*` version and any
+  `bta*` version under any other loader; `scripts/test-jar-routing.sh` runs all
+  four pairings offline.
 
 ## Tier 3 — declared but never booted
 
@@ -809,6 +1115,7 @@ The 15, in full:
 | NeoForge | 8 | `1.20.3` `1.20.5` `1.21.2` `1.21.6` `1.21.7` `1.21.9` `26.1` `26.1.1` | The newest NeoForge build for each of these lines is a `*-beta`. Booting them would make a green CI run depend on prerelease loader code. They stay on the published list: the beta build exists and installs. |
 | Fabric | 0 | — | Every release in the four declared ranges is booted. |
 | Babric | 0 | — | One declared version, booted on every pull request. |
+| BTA | 0 | — | All seven declared releases are booted: three on every pull request, the other four by the deep sweep. `deep == declared` and `excluded` is empty. |
 
 Two classes of version left Tier 3 by leaving the *declared ranges* instead, in
 the #84 sweep, and both were claims that could never have worked:
@@ -870,7 +1177,17 @@ Under reading A, the counts *since the #84 sweep*:
 | Forge | 41 | 38 | **3** |
 | NeoForge | 21 | 13 | **8** |
 | Babric | 1 | 1 | **0** |
-| **Total** | **155** | **140** | **15** |
+| BTA | 7 | 7 | **0** |
+| **Total** | **162** | **147** | **15** |
+
+BTA's row is the one that does not come from reading A, and saying so is the
+point of the column. Its seven are not Mojang releases and `releasesIn()` cannot
+produce them — BTA's version strings are not semver, so the declared set is
+enumerated by hand in `bta/gradle.properties`. The invariant is the same
+(`deep + excluded == declared`, and every declared version booted or given a
+reason) and it is enforced the same way; what differs is that widening the set is
+a typed edit rather than a consequence of Mojang publishing a jar. See
+[BTA](#bta).
 
 Three different situations reach `excluded`, and the reason has to say which,
 because they age differently. A version the loader **refuses**, or this harness
@@ -919,6 +1236,7 @@ The declared ranges the enumeration runs over:
 | Forge | `forge/gradle.properties` | `minecraft_range_mc116` `[1.14.4,1.17)`, `minecraft_range_legacy` `[1.17.1,1.20.5)`, `minecraft_range_modern` `[1.20.6,1.21.6)`, `minecraft_range_eventbus7` `[1.21.6,26.3)` |
 | NeoForge | `neoforge/gradle.properties` | `minecraft_range_neo_all` `[1.20.2,26.3)` |
 | Babric | `babric/gradle.properties` | `minecraft_range_babric` `1.0.0-beta.7.3` — an exact version, not an interval, so there is nothing to enumerate. `java_range_babric` is `21`, `loader_version_babric` is `0.19.3` |
+| BTA | `bta/gradle.properties` | `minecraft_range_bta` `["7.3","7.3.1","7.3.2","7.3.3","7.3.4","8.0","8.0.1"]` — an enumerated JSON array, never an interval, and written in the spelling fabric-loader **normalizes** BTA's release names to (`7.3_02` is compared as `7.3.2`). `TestBtaDeclaredTokensNormalizeToTheJarPredicate` in `tools/gen_matrix_test.go` derives it from the `bta7.3_0N` e2e tokens and fails if the two spellings drift. `java_range_bta` is `>=17`; `loader_range_bta` is `>=0.15.6-bta.7`, floored at the **oldest** fork any declared release bundles, while `loader_version_bta` — what the build compiles against — is `0.18.4-bta.11` |
 
 To regenerate: `cd tools && REPO_ROOT=.. go run . gen-matrix --coverage` prints
 the table as `band<TAB>state<TAB>version<TAB>reason`, with one `declared`,
@@ -946,13 +1264,17 @@ make e2e VERSIONS="1.19" LOADER=forge FABRIC_EXPECT_REFUSED=1
 ## Java floors
 
 A Minecraft version has a Java **floor**, not a pin: compatibility with newer
-JVMs is asserted by the grid above, not assumed. One band is the exception,
-and it is a *ceiling*, not a floor: Forge `modern` (`[1.20.6,1.21.6)`) boots
-on Java 21 and nothing above it — see
+JVMs is asserted by the grid above, not assumed. Two places are the exception,
+and in both the extra constraint is a *ceiling*, not a floor. Forge `modern`
+(`[1.20.6,1.21.6)`) boots on Java 21 and nothing above it — see
 [Forge `modern` is Java 21 only](#forge-modern-is-java-21-only). The e2e
 harness refuses a higher JVM there outright, with the verdict
 `above-java-ceiling-21`, rather than letting it fail as a boot timeout;
-`scripts/test-jar-routing.sh` asserts that refusal by running the harness.
+`scripts/test-jar-routing.sh` asserts that refusal by running the harness. The
+second is BTA's four oldest releases, whose bundled Mixin 0.8.5 cannot read Java
+21 class files: `CEILING_JAVA=17` there, floor and ceiling at the same number,
+and the crash that establishes it is HalpLibe's rather than this mod's — see
+[BTA](#bta).
 The floor table's single
 executable home is the `case` statement in `scripts/e2e-run-one.sh` (query it
 with `--print-java <version>`); `tools/floors_test.go` pins it against drift.
@@ -960,6 +1282,7 @@ with `--print-java <version>`); `tools/floors_test.go` pins it against drift.
 | MC range | e2e floor JVM | Note |
 |---|---|---|
 | `b1.7.3` (Babric only) | 21 | Not a continuation of the table below — a separate axis. The game is fifteen years older than every other row and would run on Java 6; the floor is 21 because the *jar* is Java 21 bytecode and the loader is upstream Fabric Loader `0.19.3`. `--print-java b1.7.3` returns `21`. Declared `java_range` is exactly `21`, with no forward-JVM row: Java 25 was never measured on this platform, so nothing here claims it |
+| `bta7.3` – `bta8.0.1` (BTA only) | 17 | Another separate axis, not a continuation of it either — BTA's own release line, not Mojang's, which is why the tokens are prefixed. The game's classes are Java 8 bytecode; 17 is what the loader stack imposes, because BTA's `fabric-loader` fork sets the Mixin compatibility level to `JAVA_17` itself and the jar is compiled at 17. `--print-java bta7.3` returns `17`. Declared `java_range` is `>=17` and 17 is the only JVM this band boots; on the four releases bundling `0.15.6-bta.7` it is a ceiling as well, so no forward-JVM row is possible for the band as a whole |
 | 1.14–1.16.x | 8 | |
 | 1.17.x | 17 | historical floor is 16, but no Temurin 16 JRE image exists; the jar's own `java >=8` guard still admits Java 16 operators |
 | 1.18–1.20.2 | 17 | |
@@ -997,6 +1320,18 @@ floor and from the Minecraft range:
   actually serve. Without the pin, toolchain drift onto the frozen fork would
   turn a green leg into a passing test of something other than what was
   intended.
+- bta: `>=0.15.6-bta.7`, and this is the one loader range floored at something
+  older than the build compiles against. Each BTA release **bundles its own
+  `fabric-loader` fork** inside its server package — `0.15.6-bta.7` on `7.3`
+  through `7.3_03`, `0.18.4-bta.10` on `7.3_04`, `0.18.4-bta.11` on `8.0` and
+  `8.0.1` — so the declared floor has to be the oldest of them or the jar is
+  refused outright on four of the seven, measured: *"requires version
+  0.18.4-bta.11 or later of mod 'Fabric Loader', but only the wrong version is
+  present: 0.15.6-bta.7!"* The ordering that floor relies on is the core version,
+  `0.18.4 > 0.15.6`; the `bta.N` tail only ever decides `bta.10` vs `bta.11`. A
+  predicate cannot express *whichever fork this package happens to ship*, so the
+  e2e leg pins the exact fork per version instead and drift is caught there —
+  `bta-loader-version-drift`.
 - All four Fabric/Quilt eras declare the same Quilt Loader floor, `>=0.30.0`, and the same
   Java floor as their Fabric counterpart — Quilt Loader imposes no additional
   JVM floor at any era.
@@ -1059,10 +1394,14 @@ this repository can close it.
 | Limit | Effect | Tracked |
 |---|---|---|
 | **Forge `modern` (1.20.6–1.21.5) is Java 21 only** | Zero forward-JVM headroom: `net.minecraftforge.bootstrap` 2.1.7 cannot resolve modules on Java 24+, measured boot-failed on both 25 and 26. Run that band on Java 21. The `eventbus7` band (26.x) boots Java 26 fine | [#66](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/66) — closed as documented; the constraint itself is permanent |
-| **The Babric row depends on one community mirror** | `files.betacraft.uk` is the only host of a b1.7.3 server jar; Mojang publishes none. The harness pins size and sha256 and fails loudly on any other bytes, but if that mirror goes away the leg cannot run at all and this row drops tier. Every other row on this page boots a Mojang-published server. Stated in advance, not discovered later | — permanent unless someone publishes a second source |
-| **Babric has no config-behaviours leg** | Its standard leg proves the stock config — created at boot, matching the documented initial schema, `logArguments=false` logging the bare name. A seeded, non-stock config has never been booted on this loader. The other four loaders each have that leg | — |
+| **The Babric row depends on one community mirror** | `files.betacraft.uk` is the only host of a b1.7.3 server jar; Mojang publishes none. The harness pins size and sha256 and fails loudly on any other bytes, but if that mirror goes away the leg cannot run at all and this row drops tier. No other row on this page depends on a third party's bytes; the BTA rows depend on BTA's own. Stated in advance, not discovered later | — permanent unless someone publishes a second source |
+| **Babric has no config-behaviours leg** | Its standard leg proves the stock config — created at boot, matching the documented initial schema, `logArguments=false` logging the bare name. A seeded, non-stock config has never been booted on this loader. Four of the six loaders — Fabric, Quilt, Forge and NeoForge — have that leg; BTA is the other that does not | — |
 | **Babric's command surface is bounded by the game** | The player seam sees `/me`, `/tell`, `/kill` and the op set on a vanilla server, plus any mod that dispatches after `handleCommand`. A mod registering by another route is invisible, and no configuration changes that. Not a defect and not fixable — b1.7.3 has no command registry to enumerate | — |
-| Tier 2 is not re-proven per PR | 111 pairs *(since the #84 sweep)* can regress silently until the next manual dispatch run. They have all been proven by a green one — run 32578214596 — which is new: every earlier revision of this row had legs that had never been executed | — |
+| **BTA's server packages have one publisher** | Every leg installs a `bta_*_server_<v>.zip` from `Turnip-Labs/bta-fabric-instance-repo` releases. They are BTA's own bytes, not a third-party mirror's, which makes this weaker than the Babric row above — but there is still no second source, and no first-party manifest CI can verify them against. Each of the seven is pinned by URL and sha256, re-checked on cache hits, failing as `bta-package-hash-mismatch` | — |
+| **BTA has no config-behaviours leg** | Same hole as Babric's, for the same reason. Its standard leg proves the stock config; a seeded, non-stock config has never been booted on BTA. Four of the six loaders have that leg | — |
+| **BTA's four oldest releases cannot run above Java 17** | `7.3` through `7.3_03` bundle Mixin 0.8.5, which cannot read Java 21 class files, so HalpLibe — shipped inside BTA's own package, nothing to do with this mod — fails to apply before the server starts. Measured on both sides: 7.3 crashes on 21, and the toolchain spike booted `bta8.0.1` there. The band therefore gets no forward-JVM row at all, because one could only ever cover three of seven | — upstream, and permanent for those packages |
+| **BTA's command surface is bounded by the game** | Inherited from the Beta codebase: `/me`, `/tell`, `/kill` and the op set on a vanilla server, plus whatever mods dispatch through `CommandManager.execute`. Unlike Babric this is a Brigadier registry, so a mod that registers commands properly is seen; a mod that dispatches by another route is not | — |
+| Tier 2 is not re-proven per PR | 115 pairs *(since the #84 sweep, then BTA)* can regress silently until the next manual dispatch run. The first 111 have been proven by a green dispatch — run 32578214596; the four BTA additions by `<<RUN_PROVENANCE>>` | — |
 | Forge `1.21.1` had only a config-behaviours leg | It now has a standard `modern` band leg on every event as well | closed by [#57](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/57) |
 | The Forge out-of-range refusal guard was never exercised | It runs on every non-`push` event, on the one bootable pairing that isolates a Minecraft range — `1.21.6` handed the `modern` jar. `1.17` and `1.20.5` remain unbootable, because Forge published nothing there | closed by [#56](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/56) |
 | Forge and NeoForge had no forward-JVM coverage rows | Each has one now, `forge_java26` and `neo_fwd_java25`; NeoForge `1.21.1` on Java 25 has been booted and passed | closed by [#58](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/58) |
@@ -1077,12 +1416,14 @@ Fabric/Quilt on `1.21.11`, Forge and NeoForge on `1.21.1`. Each seeds
 `config/commands-spy.json` before boot and swaps in its own four-assertion set,
 because the default assertions all assume the stock config and would be wrong
 against a seeded one. `E2E_CONFIG_VARIANT=1` in `scripts/e2e-entrypoint.sh` is
-the switch. Babric has **no** config-behaviours leg; what is proven there is
-narrower, and worth saying rather than leaving to be inferred. Its standard leg
+the switch. Babric and BTA have **no** config-behaviours leg; what is proven on
+those two is narrower, and worth saying rather than leaving to be inferred. Its standard leg
 asserts the stock-config behaviours directly, including that
 `config/commands-spy.json` exists at boot and matches the documented initial
 schema — but a **seeded, non-stock** config has never been exercised on Babric.
-On all four loaders that have the leg, it is now *additional* to a standard leg
+The same is true of BTA, which asserts the stock-config behaviours in its
+standard leg and has never been booted against a seeded one. On all four loaders
+that have the leg, it is now *additional* to a standard leg
 at the same version; on Forge it was the only leg until
 [#57](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/57).
 
@@ -1128,7 +1469,8 @@ The unfiled upstream bug report: [docs/quilt-entrypoint-gap-upstream.md](https:/
 | The NeoForge build and its Java floor | `scripts/e2e-run-one.sh --print-neo-routing <version>` |
 | The whole grid for either event | `cd tools && REPO_ROOT=.. EVENT_NAME=<pull_request\|workflow_dispatch> go run . gen-matrix` |
 | The Babric band's coverage table | `cd tools && REPO_ROOT=.. go run . gen-matrix --coverage \| grep babric` |
-| One leg locally | `make e2e VERSIONS="<version>" LOADER=<fabric\|quilt\|forge\|neoforge>`, or `make e2e VERSIONS=b1.7.3 LOADER=babric` |
+| The BTA band's coverage table, both spellings | `cd tools && REPO_ROOT=.. go run . gen-matrix --coverage \| grep bta` for the e2e tokens; `grep minecraft_range_bta bta/gradle.properties` for what `depends.minecraft` declares |
+| One leg locally | `make e2e VERSIONS="<version>" LOADER=<fabric\|quilt\|forge\|neoforge>`, `make e2e VERSIONS=b1.7.3 LOADER=babric`, or `make e2e VERSIONS=bta8.0.1 LOADER=bta` |
 | A fresh full measurement | dispatch the `CI` workflow manually; `gh run view <id> --json jobs` yields the job names cited here |
 
 Every jar, floor and band in the tables above was cross-checked against these
@@ -1136,7 +1478,13 @@ commands at `858714e` before publication, with zero mismatches against
 `proven.csv`. The Babric row and every count it moved were recomputed the same
 way against run 32564565629's tree: `gen-matrix` was run for both events and the
 `GATED_PAIRS` / `TOTAL_JOBS` figures read off its output, not projected from the
-change, and `--print-routing b1.7.3` was run for the jar and floor.
+change, and `--print-routing b1.7.3` was run for the jar and floor. The BTA
+section and every count it moved were recomputed the same way again, on the
+`feat/bta-loader-support` tree: `gen-matrix` for both events, `--print-routing
+bta8.0.1` and `--print-java bta7.3` for the jar and floor, and
+`gen-matrix --coverage | grep bta` for the band. The boot results are the BTA run
+in the provenance table; the seven-version block quoted in that section is a
+local `make e2e` sweep and says so.
 
 ### Why this page lists commands rather than asking to be trusted
 

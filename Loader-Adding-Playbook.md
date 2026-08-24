@@ -6,10 +6,11 @@ This page records why Quilt Loader support was added to
 `minecraft-fabric-commandsspy`, and generalizes the process into a
 repeatable playbook for adding the *next* loader.
 
-Since it was written the playbook has been run three more times:
-**Forge** (four jars), **NeoForge** (one band jar) and **Babric** (one
-jar, one Minecraft version) all shipped, so the mod now supports five
-loaders. Which Minecraft and Java versions each of them covers is
+Since it was written the playbook has been run four more times:
+**Forge** (four jars), **NeoForge** (one band jar), **Babric** (one
+jar, one Minecraft version) and **BTA** (one jar, seven releases of a
+forked game) all shipped, so the mod now supports six loaders. Which
+Minecraft and Java versions each of them covers is
 recorded in [Supported Versions](Supported-Versions), not here. The
 Quilt walkthrough below is still the worked example, and Part 1 still
 applies to whatever comes next (Ornithe/Legacy Fabric, a Java agent).
@@ -19,6 +20,18 @@ added to the end of Part 3 are its doing. It was the first target with
 no first-party server distribution at all, the first where the *game*
 predated half the things the harness asserts, and the first where two
 loader lineages could load the same artifact.
+
+**BTA is the fourth run, and the first where the target is a fork of the
+game rather than a loader for it.** Three things it stressed had no
+analogue in the three runs before it, and the three entries at the very
+end of Part 3 are its doing: every release bundles its own loader fork
+*and* its own wire protocol, so several things the harness had always
+treated as per-loader constants turned out to be per-release; the loader
+normalizes the declared game version, so the name a release is published
+under and the string a predicate is compared against are two different
+spellings of it; and the upstream server package ships another mod
+inside its own `mods/`, which broke an assertion by making it pass
+judgement on somebody else's code.
 
 - **Part 1** is loader-agnostic — read it first for any new loader,
   before touching code.
@@ -242,11 +255,18 @@ what, so the next loader's support can follow the same shape.
   **Babric confirmed the rule at the other extreme**: its own jar, its
   own Java floor and exactly one version, so it gets a band
   (`babric_java21`) even though that band can never have more than one
-  entry. Watch the arithmetic when you add one — a new loader moves
-  `TOTAL_JOBS` **twice**, once through its band's pairs and once through
-  the fixed-job count, because its build job joins the fixed set. Babric
-  took fixed jobs 25 → 26 and added one caller pair, for +2 jobs per
-  event.
+  entry. **BTA is the same shape with the sample switched back on**: its
+  own jar, its own Java floor, and a version axis that is neither one
+  point nor a Mojang interval but a typed list of seven release names,
+  so `bta_java17` boots three on `pull_request` and all seven on
+  `workflow_dispatch`. Watch the arithmetic when you add one — a new
+  loader moves `TOTAL_JOBS` **twice**, once through its band's pairs and
+  once through the fixed-job count, because its build job joins the
+  fixed set. Babric took fixed jobs 25 → 26 and added one caller pair,
+  for +2 jobs per event; BTA took them 26 → 27 and added three caller
+  pairs on a pull request and seven on a dispatch, for +4 and +8. Read
+  both off `gen-matrix` for each event rather than deriving them — the
+  band term and the fixed term move independently.
 - **CI job-group visibility**: give each loader its own workflow-level
   input to the reusable stage workflow (`loader:` as a
   `workflow_call` input, not a `strategy.matrix` dimension inside it),
@@ -377,3 +397,50 @@ game, and it broke assumptions none of those three could reach.
   check the quoting of every one you parameterise. The same trap applies
   downstream: anyone grepping this mod's output across loaders with a
   pattern written for `[Server]` gets zero Babric matches and no error.
+
+### Three more, from the BTA run
+
+Babric's five came from a platform that was old. BTA's come from a
+platform that is *plural*: seven releases of a forked game, each cut as
+its own self-contained server package, which is a shape none of the four
+earlier runs had.
+
+- **A platform whose every release bundles its own loader fork turns
+  loader facts into per-release facts.** Check what the install artifact
+  actually contains before deciding which knobs are constants. BTA's
+  packages ship `fabric-loader` `0.15.6-bta.7` on three releases,
+  `0.18.4-bta.10` on one and `0.18.4-bta.11` on two, and each fork drags
+  its own Mixin with it. Two consequences follow and neither is
+  optional. First, the jar's declared loader range must floor at the
+  **oldest** fork in the declared set, not at the one the build compiles
+  against — declaring the newest refused the mod outright on four of
+  seven, measured, and a predicate cannot express *whichever fork this
+  package happens to ship*, so the e2e leg pins the exact fork per
+  version instead and drift is caught there. Second, the *JVM* can be
+  per-release too: the older Mixin cannot read Java 21 class files, so
+  those releases have a ceiling equal to their floor, and a forward-JVM
+  row for the band is not merely unmeasured but impossible. Assume
+  nothing is uniform across a version line until the packages say so.
+- **A loader that normalizes the declared game version makes the release
+  name and the predicate two different strings.** Verify what the loader
+  *compares*, not what the boot banner *prints* — they can differ, and
+  the failure is a flat refusal with a message that names both. BTA
+  publishes `7.3_02`; fabric-loader normalizes that and matches
+  `depends.minecraft` against `7.3.2`. The e2e tokens must keep the
+  release name, because that is what names the asset to download; the
+  jar metadata must carry the normalized form. Keep both spellings, put
+  a test between them that derives one from the other, and write both
+  into the wiki side by side — a reader who sees only one will type the
+  wrong one.
+- **An upstream that ships another mod inside its own server package
+  will break assertions that were exact until then.** BTA's release zip
+  carries HalpLibe in `mods/`, and its client-only mixins warn
+  `@Mixin target net.minecraft.client.Minecraft was not found` on every
+  dedicated-server boot. The harness's missing-mixin-target grep was
+  unqualified — correct on every platform whose `mods/` contains only
+  our jar — so it read a foreign mod's warning as ours and failed a leg
+  whose console command demonstrably logged. The fix is to qualify the
+  pattern with this mod's own id, and to narrow that qualification to
+  the one platform that needs it rather than weakening an assertion that
+  is exact everywhere else. Before writing any assertion over a log,
+  list what else is in `mods/`.

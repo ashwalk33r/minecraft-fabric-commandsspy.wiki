@@ -19,15 +19,24 @@ kind is a boundary this page explains:
 | **Declared but never booted** | A jar declares the version, and no CI leg has ever run it. It is inside the product and unproven. | [Supported Versions → Tier 3](Supported-Versions#tier-3--declared-but-never-booted) |
 
 The second kind is larger than the first, though far less so than it was.
-**17 (loader, version) pairs sit inside a declared range and are booted by no CI
-event** — 2 Fabric, 3 Quilt, 4 Forge, 8 NeoForge, **0 Babric** — against the six
-boundary rows in the table below. That was 68 before the deep sweep landed
-([#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59)):
-`workflow_dispatch` now boots each band's whole declared range bar its written
-exclusions, and 16 of the 17 survivors *are* those exclusions. The
-seventeenth, Quilt `1.14`, is the exception that proves the rule's shape: it is
-a *loader* gap inside a band both loaders otherwise boot, which a per-band
-exclusion cannot express, so it is a fabric-only grid row instead.
+**15 (loader, version) pairs sit inside a declared range and are booted by no CI
+event** — 0 Fabric, 4 Quilt, 3 Forge, 8 NeoForge, **0 Babric, 0 BTA** — against
+the seven boundary rows in the table below. That was 68 before the deep sweep
+landed
+([#59](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/59)),
+which cut it to 17, and
+[#84](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/issues/84) took
+it to 15 by measuring against the versions the project *publishes* rather than
+the ones it names: `workflow_dispatch` now boots each band's whole declared range
+bar its written exclusions, and 11 of the 15 survivors *are* those exclusions.
+The other four, Quilt `1.14`-`1.14.3`, are the exception that proves the rule's
+shape: they are a *loader* gap inside a band both loaders otherwise boot, which a
+per-band exclusion cannot express, so they are a fabric-only grid row instead.
+An earlier revision of this page said 17 and split it 2/3/4/8; the per-loader
+figures come from
+[Supported Versions → Tier 3](Supported-Versions#tier-3--declared-but-never-booted),
+which is where they are derived. Adding BTA moved none of them: all seven of its
+declared releases are booted.
 
 An earlier revision of this page listed NeoForge's gaps as "none within
 NeoForge's own range". Read as a boundary statement that was true; read as a
@@ -83,6 +92,7 @@ The four rules the sample follows, and why they differ per band:
 | Uniform interior — Forge `modern`, Fabric/Quilt `t0`, `mc1192`, `mc114`, `mc26` | Band edges plus era-boundary versions in the sample; the interior in the deep sweep | Mapping regime and EventBus generation are uniform across the range, so a middle failure with both edges passing is not a thing that happens — which argues for not paying per pull request, not for never checking. Forge `modern` samples one interior version anyway, `1.21.1`, on the separate ground that it is the line real servers run |
 | One band jar — NeoForge | Band edges, NeoForge's own three Java floors, and `1.21.1` as the modpack-dominant interior line; the stable interior in the deep sweep | One jar spans `1.20.2`–`26.2`, so there is no second jar whose overlap could drift |
 | Single-version band — Babric | The one version, on both events. `declared`, `sampled` and `deep` are the same one-element list, so **sample equals deep** and the band is exhaustive by construction | There is nothing to sample. `deep + excluded == declared` holds trivially with `excluded` empty, and the deep sweep adds no leg the pull-request grid does not already boot. A Tier 2 row here would be a row that rots unnoticed on a frozen platform, so the band is Tier 1 on every event instead |
+| Enumerated multi-version band — BTA | Three of the seven declared releases in the sample, all seven in the deep sweep. `deep == declared`, `excluded` empty | The band is not an interval and cannot be one: BTA's version strings are not semver, so a `>=7.3` predicate is parsed as a `StringVersion` and refuses most of the list. That makes the declared set a typed list, which changes what a sample has to buy — not band edges, but the three facts a reviewer would otherwise have to take on trust: the seam floor (`bta7.3`), the point where the release asset is renamed and the normalized `7.3.N` predicate first has to match (`bta7.3_04`), and the head across a BTA major (`bta8.0.1`). The other four are patches inside an already-proven line, which is what the deep sweep is for. Frozen-platform reasoning does not apply here — BTA keeps releasing — so the band earns a Tier 2 half that Babric's cannot |
 
 And the two standing exclusion reasons: **stable NeoForge lines only** (eight
 lines whose newest build is a beta are skipped, because a green CI run should not
@@ -100,7 +110,23 @@ default version list](Supported-Versions#the-makefiles-default-version-list)).
 | Forge | `1.20.5` | Forge publishes no build for 1.20.5 at all. This is the one-version gap between the `legacy` jar's 1.20.4 ceiling and the `modern` jar's 1.20.6 floor. | None — same reason as 1.17. |
 | NeoForge | below `1.20.2` | NeoForge does not exist there: `net.neoforged:neoforge` starts at `20.2.12-beta` (Minecraft 1.20.2). 1.20.1 is MinecraftForge 47.1.x, a third and distinct loader contract, served by the Forge `legacy` jar. | None — a permanent floor by construction. |
 | NeoForge | `26.3` and later | Not a defect, just the declared ceiling: `minecraft_range_neo_all` is `[1.20.2,26.3)`. Nothing in the bytecode stops it. | Certain, once 26.3 exists and is measured — a one-line range bump, not a new jar. |
+| BTA | below `7.3` | The seam is not there. `net/minecraft/core/net/command/CommandManager.class` — the Brigadier dispatcher the BTA jar's single mixin targets — is absent from the BTA 7.1 and 7.2 server jars, which carry the pre-Brigadier `Command`/`CommandHandler` pair instead, so there is nothing to inject into. Regenerate: `unzip -l bta-<ver>-server.jar \| grep -c 'core/net/command/CommandManager\.class'` — `0` on 7.1 and 7.2, `1` from 7.3 on. Above the floor the declared set is **enumerated, not an interval**: BTA's version strings are not semver, so a `>=7.3` predicate is parsed as a `StringVersion` and refuses most of the line. | Possible below the floor, and not planned: it would need Babric's two-hook shape on a game that has a dispatcher three releases later. Above it, a new BTA release is a four-place edit rather than a range bump — [Supported Versions → BTA](Supported-Versions#bta). |
 | Babric | everything except `b1.7.3` | The loader does not exist anywhere else. Babric is a Fabric fork built for Minecraft Beta 1.7.3 and only that version, so this is not a range with edges to widen — it is a single point. `minecraft_range_babric` is the exact string `1.0.0-beta.7.3`, never an interval. `scripts/e2e-run-one.sh` refuses `LOADER=babric` with any other version *and* `b1.7.3` under any other loader; both directions are asserted offline in `scripts/test-jar-routing.sh`. | None — a permanent boundary by construction, the same shape as NeoForge below `1.20.2`. Nothing upstream could move it without Babric becoming a different project. |
+
+**Babric and BTA are two platforms, not one range with edges.** They sit in the
+same table because they cover the same era of the same game, and that is the
+whole of what they share. Babric is a *loader* for vanilla Beta 1.7.3, which has
+no command registry at all, so the mod hooks two seams there. BTA is a *fork of
+the game* — its own binary, shipped unobfuscated, with its own class layout, its
+own version line from 7.3 up, its own `fabric-loader` fork bundled inside every
+release package, and a Brigadier dispatcher both of its command paths converge
+on, so the mod hooks one. Neither jar can load on the other's server: the classes
+the BTA mixin names exist in no other Minecraft, and no other jar carries the
+seam BTA dispatches through. Which is why the two are not a floor and a ceiling
+of one interval but two disjoint points on the `LOADER` axis, and why
+`scripts/e2e-run-one.sh` asserts *four* pairings rather than two —
+`LOADER=babric` needs `b1.7.3`, `LOADER=bta` needs a `bta*` token, and each is
+refused under the other. `scripts/test-jar-routing.sh` runs all four offline.
 
 Fabric and Quilt share one set of jars: Quilt Loader reads `fabric.mod.json`
 natively, and the bundled `quilt.mod.json` exists so the platform badge is an
@@ -143,6 +169,7 @@ So the mapping picture is the reverse of what this page used to say:
 | Forge | the *mapping* axis (SRG ids, then official names) and the *EventBus* axis | 4 |
 | NeoForge | neither | 1 |
 | Babric | nothing — there is one game version, so no axis has a second value | 1 |
+| BTA | nothing that reaches the seam — the packet handler's own method name moves across the line (`handleChat` on 7.3, `handleMessage` on 8.0.1), which is exactly why the mixin targets `CommandManager` instead | 1 |
 
 The only thing that could have split the NeoForge jar is metadata this repo
 writes itself. FML's mod-metadata contract changed twice — the filename

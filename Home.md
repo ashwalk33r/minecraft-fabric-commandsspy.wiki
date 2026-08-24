@@ -1,7 +1,7 @@
 Welcome to the minecraft-fabric-commandsspy wiki.
 
-CommandsSpy ships on five loaders — Fabric, Quilt, Forge, NeoForge and Babric —
-from ten jars over one shared implementation.
+CommandsSpy ships on six loaders — Fabric, Quilt, Forge, NeoForge, Babric and
+BTA — from eleven jars over one shared implementation.
 
 **Which Minecraft, loader and Java versions are supported is recorded in one
 place: [Supported Versions](Supported-Versions).** That page is normative. No
@@ -15,15 +15,20 @@ accepts, which is also every version the project advertises on Modrinth — bar 
 short list of written exclusions. 15 (loader, version) pairs sit inside a
 declared range and are booted by no CI event at all, each excluded on purpose,
 with a reason the `contracts` job re-checks. And the guarantee attaches to the
-(Minecraft version, Java version) **pair**, not the Minecraft version — 122
-pairs are re-proven on every pull request, 111 only by a manual run.
+(Minecraft version, Java version) **pair**, not the Minecraft version — 125
+pairs are re-proven on every pull request, 115 only by a manual run.
 
-One of those five loaders is not like the others. Babric covers exactly one
+Two of those six loaders are not like the others, and they are both Beta 1.7.3
+era — which does not make them the same platform. Babric covers exactly one
 Minecraft version, Beta 1.7.3, and is the only platform where the mod hooks
 something other than a Brigadier dispatcher — the game predates Brigadier, RCON,
-player UUIDs and Mojang publishing a server jar for it at all. What that row
-does and does not prove is spelled out at
-[Supported Versions → Babric](Supported-Versions#babric).
+player UUIDs and Mojang publishing a server jar for it at all. BTA is a *fork of
+that game*: seven declared releases on their own version line, unobfuscated
+classes, a `fabric-loader` fork bundled per release, and a Brigadier dispatcher
+after all, so neither jar loads on the other's server. What the two rows do and
+do not prove is spelled out at
+[Supported Versions → Babric](Supported-Versions#babric) and
+[Supported Versions → BTA](Supported-Versions#bta).
 
 ## Pages
 
