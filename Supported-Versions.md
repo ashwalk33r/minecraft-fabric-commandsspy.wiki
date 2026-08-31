@@ -165,10 +165,13 @@ triples, which is Tier 1 exactly. On `workflow_dispatch`, `TOTAL_JOBS=267` gives
 267 − 16 − 3 − 4 = **244**, which is 129 Tier 1 plus 115 Tier 2, and a green
 dispatch run therefore produces a `proven.csv` of 251 rows — those 244, plus the
 three refusal rows and the four triples carrying a second leg. Both `TOTAL_JOBS`
-figures come out of `gen-matrix` offline. The runs that booted the previous
-figures (148 / 263) are 32739496456 (`pull_request`) and 32741435489
-(`workflow_dispatch`); the runs for 152 / 267 are cited here once the PR that
-widened the sample has been booted on both events.
+figures come out of `gen-matrix` offline, and the `pull_request` one is
+measured: run 33400750687 (PR [#95](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/95),
+commit `a586fa5`) emitted `GATED_PAIRS=84 / TOTAL_JOBS=152` and went green over
+all 154 of its checks. The `workflow_dispatch` figure of 153 / 267 is the
+generator's, and the last dispatch grid actually booted is 32741435489, which
+ran the previous 151 / 263. The runs behind the 148 / 263 pair are 32739496456
+(`pull_request`) and that same 32741435489.
 
 ### CI enumerates each declared range; a pull request still samples it
 
