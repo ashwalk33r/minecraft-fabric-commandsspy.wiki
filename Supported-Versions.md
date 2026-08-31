@@ -165,13 +165,17 @@ triples, which is Tier 1 exactly. On `workflow_dispatch`, `TOTAL_JOBS=267` gives
 267 − 16 − 3 − 4 = **244**, which is 129 Tier 1 plus 115 Tier 2, and a green
 dispatch run therefore produces a `proven.csv` of 251 rows — those 244, plus the
 three refusal rows and the four triples carrying a second leg. Both `TOTAL_JOBS`
-figures come out of `gen-matrix` offline, and the `pull_request` one is
-measured: run 33400750687 (PR [#95](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/95),
-commit `a586fa5`) emitted `GATED_PAIRS=84 / TOTAL_JOBS=152` and went green over
-all 154 of its checks. The `workflow_dispatch` figure of 153 / 267 is the
-generator's, and the last dispatch grid actually booted is 32741435489, which
-ran the previous 151 / 263. The runs behind the 148 / 263 pair are 32739496456
-(`pull_request`) and that same 32741435489.
+figures come out of `gen-matrix` offline, and both are now measured. Run
+33400750687 (PR [#95](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/pull/95),
+commit `a586fa5`) emitted `GATED_PAIRS=84 / TOTAL_JOBS=152` on `pull_request`
+and went green over all 154 of its checks. Run 33410735343 emitted
+`GATED_PAIRS=153 / TOTAL_JOBS=267` on `workflow_dispatch` and finished **268
+jobs, 268 green, zero red** — the 268th being the `Build` aggregator, which
+`TOTAL_JOBS` does not count. That sweep is what makes the Tier 2 column below
+measured rather than projected, and it is the first deep sweep to boot the
+whole `1.14.4`-`1.18.1` band on quilt-loader 0.30.1. The runs behind the
+earlier 148 / 263 pair are 32739496456 (`pull_request`) and 32741435489
+(`workflow_dispatch`).
 
 ### CI enumerates each declared range; a pull request still samples it
 
