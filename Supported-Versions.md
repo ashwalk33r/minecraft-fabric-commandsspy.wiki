@@ -83,9 +83,10 @@ same game, but it keeps releasing, so its band declares seven versions and
 samples three, and it lands on the differing side. See [BTA](#bta).
 
 The totals move from `GATED_PAIRS=78 / TOTAL_JOBS=142` to
-`GATED_PAIRS=151 / TOTAL_JOBS=263` on `workflow_dispatch` *(133 / 238 before the
-#84 sweep widened the declared lists, and 144 / 255 before BTA)*, and from
-`78 / 142` to `82 / 148` on `pull_request`, which #84 left untouched. Babric contributes exactly one gated pair and
+`GATED_PAIRS=153 / TOTAL_JOBS=267` on `workflow_dispatch` *(133 / 238 before the
+#84 sweep widened the declared lists, 144 / 255 before BTA, and 151 / 263 before
+the mc114 sample took in `1.18` and `1.18.1`)*, and from `78 / 142` to
+`84 / 152` on `pull_request` *(82 / 148 before that same widening)*. Babric contributes exactly one gated pair and
 two jobs on each event: one `build-babric` job and one e2e caller. Adding a
 loader therefore moves `TOTAL_JOBS` twice, in two different places — once in the
 band arithmetic and once in the fixed-job count, which went 25 to 26 when
@@ -97,7 +98,16 @@ more than one: **three gated pairs on `pull_request` and seven on
 `workflow_dispatch`**, one caller job each, since like Babric it has no Quilt
 twin — plus one fixed job, `build-bta`, which took the fixed count 26 to 27 and
 the ten build jobs to eleven. That is 79 → 82 and 144 → 148 on a pull request,
-144 → 151 and 255 → 263 on a dispatch. Re-derive either with
+144 → 151 and 255 → 263 on a dispatch.
+
+Closing the Quilt entrypoint gap moved them once more, and in the band term
+only: `1.18` and `1.18.1` joined the mc114 sample, so `mc114_java17` went 2 → 4
+versions on a pull request and the band's forward-JVM row `mc114_java21` went
+5 → 7 on a dispatch. Two gated pairs and four jobs on each event —
+82 → 84 and 148 → 152 on a pull request, 151 → 153 and 263 → 267 on a dispatch.
+Those two versions were the last of the band where quilt-loader never invoked
+the `main` entrypoint, and while that was true nothing on a pull request booted
+them. Re-derive either with
 `cd tools && REPO_ROOT=.. EVENT_NAME=<event> go run . gen-matrix`; the pinned
 constants are in `tools/gen_matrix_test.go`.
 
@@ -115,8 +125,8 @@ another; that is the normal case for Fabric and Quilt.
 
 | Tier | Pairs | Meaning |
 |---|---|---|
-| **Tier 1** | 119 → 122 → **125** *(since #57, #58, #82, then BTA)* | Booted and asserted on every pull request. A regression cannot merge. Two of the first three added are Forge `26.2` on Java 26 and NeoForge `1.21.1` on Java 25 — the two forward-JVM rows; Forge `1.21.1`/21 was already Tier 1 through the config-behaviours leg and simply gained a standard leg. The third is Babric `b1.7.3` on Java 21, the whole of the Babric band. The three most recent are BTA's sample — `bta7.3`, `bta7.3_04` and `bta8.0.1`, each on Java 17. |
-| **Tier 2** | 58 → 111 → **115** *(since the #84 sweep, then BTA)* | Booted only by a manual `workflow_dispatch` run. At `858714e` this was 58 pairs, all Fabric/Quilt, all forward-JVM, **zero Forge, zero NeoForge**. The deep sweep added floor legs on Minecraft versions no pull request boots, Forge and NeoForge included, and #84 added the rest of every declared range on top. Unlike every earlier revision of this row, these have been executed: run 32578214596 is a green `workflow_dispatch` over 111 of them. The four added since are the rest of the BTA line — `bta7.3_01`, `bta7.3_02`, `bta7.3_03` and `bta8.0`, at 17 — booted by the deep sweep only. |
+| **Tier 1** | 119 → 122 → 125 → **129** *(since #57, #58, #82, BTA, then `1.18`/`1.18.1` on Fabric and Quilt)* | Booted and asserted on every pull request. A regression cannot merge. Two of the first three added are Forge `26.2` on Java 26 and NeoForge `1.21.1` on Java 25 — the two forward-JVM rows; Forge `1.21.1`/21 was already Tier 1 through the config-behaviours leg and simply gained a standard leg. The third is Babric `b1.7.3` on Java 21, the whole of the Babric band. The three most recent are BTA's sample — `bta7.3`, `bta7.3_04` and `bta8.0.1`, each on Java 17. |
+| **Tier 2** | 58 → 111 → **115** *(since the #84 sweep, then BTA; unchanged by the mc114 widening, which moved four pairs up to Tier 1 and gained four forward-JVM pairs in their place)* | Booted only by a manual `workflow_dispatch` run. At `858714e` this was 58 pairs, all Fabric/Quilt, all forward-JVM, **zero Forge, zero NeoForge**. The deep sweep added floor legs on Minecraft versions no pull request boots, Forge and NeoForge included, and #84 added the rest of every declared range on top. Unlike every earlier revision of this row, these have been executed: run 32578214596 is a green `workflow_dispatch` over 111 of them. The four added since are the rest of the BTA line — `bta7.3_01`, `bta7.3_02`, `bta7.3_03` and `bta8.0`, at 17 — booted by the deep sweep only. |
 | **Tier 3** | 68 → **15** *(since the #84 sweep; BTA adds none)* | Inside a declared metadata range, booted by **no CI event**. Fabric, Babric and BTA add nothing here: every release in their declared ranges is booted. Quilt `1.14`-`1.14.3`, Forge `1.16`/`1.19`/`1.21.2`, and the eight beta-only NeoForge lines. The four Quilt entries are the only ones that are not `gen_matrix.go` exclusions, because they are a *loader* gap inside a booted band rather than a band-level one. See [The denominator](#the-denominator-settled) for what the count is measured against. |
 
 119 + 58 = 177 in-range `(loader, version, java)` triples. The 182 CSV rows are
@@ -150,13 +160,15 @@ BTA moves them the same way and by more, and the subtraction is worth writing ou
 because it is what makes the tier counts above checkable. `build-bta` takes the
 non-e2e fixed jobs 15 → 16; BTA adds no gate canary, no config-behaviours leg and
 no refusal guard, so the three- and four-term corrections are untouched. On
-`pull_request`, `TOTAL_JOBS=148` gives 148 − 16 − 3 − 4 = **125** in-range
-triples, which is Tier 1 exactly. On `workflow_dispatch`, `TOTAL_JOBS=263` gives
-263 − 16 − 3 − 4 = **240**, which is 125 Tier 1 plus 115 Tier 2, and a green
-dispatch run therefore produces a `proven.csv` of 247 rows — those 240, plus the
+`pull_request`, `TOTAL_JOBS=152` gives 152 − 16 − 3 − 4 = **129** in-range
+triples, which is Tier 1 exactly. On `workflow_dispatch`, `TOTAL_JOBS=267` gives
+267 − 16 − 3 − 4 = **244**, which is 129 Tier 1 plus 115 Tier 2, and a green
+dispatch run therefore produces a `proven.csv` of 251 rows — those 244, plus the
 three refusal rows and the four triples carrying a second leg. Both `TOTAL_JOBS`
-figures come out of `gen-matrix` offline; the runs that boot them are
-32739496456 (`pull_request`) and 32741435489 (`workflow_dispatch`).
+figures come out of `gen-matrix` offline. The runs that booted the previous
+figures (148 / 263) are 32739496456 (`pull_request`) and 32741435489
+(`workflow_dispatch`); the runs for 152 / 267 are cited here once the PR that
+widened the sample has been booted on both events.
 
 ### CI enumerates each declared range; a pull request still samples it
 
@@ -248,13 +260,13 @@ Regenerate any row's jar family and Java floor with
 `scripts/e2e-run-one.sh --print-routing <version>` (prints `<jar-suffix>
 <floor>`, e.g. `121 21`) or `--print-java <version>`.
 
-27 of the 46 Minecraft releases inside the four declared ranges appear below.
-The other 19 were [Tier 3](#tier-3--declared-but-never-booted) at `858714e` —
+29 of the 46 Minecraft releases inside the four declared ranges appear below.
+The other 17 were [Tier 3](#tier-3--declared-but-never-booted) at `858714e` —
 declared by the jar, booted by nothing. *Since the #84 sweep there are none
-left on Fabric*: `workflow_dispatch` boots all 46 at their floor, the nineteen
+left on Fabric*: `workflow_dispatch` boots all 46 at their floor, the seventeen
 absent from this table included (`1.14` `1.14.1` `1.14.2` `1.14.3` `1.15`
-`1.15.1` `1.16` `1.16.1` `1.16.2` `1.16.3` `1.16.4` `1.17` `1.18` `1.18.1`
-`1.19.1` `1.19.3` `1.20` `26.1.1` `26.1.2`). Quilt boots 42 of the 46: the four
+`1.15.1` `1.16` `1.16.1` `1.16.2` `1.16.3` `1.16.4` `1.17` `1.19.1` `1.19.3`
+`1.20` `26.1.1` `26.1.2`). Quilt boots 42 of the 46: the four
 below `1.14.4`, which it has no build for, are the whole of its Tier 3.
 
 | Minecraft | Era jar | Java floor | Tier 1 JVMs | Tier 2 JVMs |
@@ -263,6 +275,8 @@ below `1.14.4`, which it has no build for, are the whole of its Tier 3.
 | `1.15.2` | `mc114` | 8 | 8 | 21 |
 | `1.16.5` | `mc114` | 8 | 8 | 21 |
 | `1.17.1` | `mc114` | 17 | 17 | 21 |
+| `1.18` | `mc114` | 17 | 17 | 21 |
+| `1.18.1` | `mc114` | 17 | 17 | 21 |
 | `1.18.2` | `mc114` | 17 | 17, 21 | — |
 | `1.19.2` | `mc1192` | 17 | 17, 21 | — |
 | `1.19.4` | `mc1192` | 17 | 17 | 21 |
@@ -287,11 +301,13 @@ below `1.14.4`, which it has no build for, are the whole of its Tier 3.
 | `26.1` | `mc26` | 25 | 25, 26 | — |
 | `26.2` | `mc26` | 25 | 25, 26 | — |
 
-27 versions; 82 Tier 1 pairs (41 Fabric + 41 Quilt), and the Tier 2 JVMs column
-above is all 58 of the forward-JVM Tier 2 pairs (29 + 29). *Since the #84 sweep*
-Fabric has 48 Tier 2 pairs and Quilt 44, not 29 each: the extra are the nineteen
+29 versions; 86 Tier 1 pairs (43 Fabric + 43 Quilt), and the Tier 2 JVMs column
+above is all 62 of the forward-JVM Tier 2 pairs (31 + 31). *Since the #84 sweep*
+Fabric has 48 Tier 2 pairs and Quilt 44, not 31 each: the extra are the seventeen
 versions named above, each booted at its floor only and none with a row in this
-table — fifteen of them on Quilt, which has no build below `1.14.4`.
+table — thirteen of them on Quilt, which has no build below `1.14.4`. The mc114
+widening left both totals alone — `1.18` and `1.18.1` moved out of Tier 2 on
+Java 17 and back into it on Java 21, one row each way.
 
 Notes on individual rows:
 
@@ -306,15 +322,11 @@ Notes on individual rows:
   both loaders — jobs `e2e config-behaviors (fabric) / 1.21.11` and
   `e2e config-behaviors (quilt) / 1.21.11`. See
   [The config-behaviours leg](#the-config-behaviours-leg).
-- **Quilt below 1.18.2** — `1.14.4`, `1.15.2`, `1.16.5`, `1.17.1` here, and
-  every other release below `1.18.2` in the deep sweep — does not print the
-  startup banner. See [Quilt below 1.18.2](#quilt-below-1182).
 
 ### The standard assertion set
 
-Each Fabric/Quilt leg above asserts twelve behaviours plus a boot check, in
-`scripts/e2e-entrypoint.sh`: mod loaded, `preLaunch` entrypoint invoked, mixin
-applied, console command logged, non-existent command logged, RCON command
+Each Fabric/Quilt leg above asserts eleven behaviours plus a boot check, in
+`scripts/e2e-entrypoint.sh`: mod loaded, mixin applied, console command logged, non-existent command logged, RCON command
 logged under the era-correct source name, config file present *at boot*, config
 content matching the documented initial schema, `logArguments=false` logging the
 bare name, `logArguments=false` not leaking arguments, player command attributed
@@ -826,7 +838,7 @@ against:
 E2E bta7.3 PASS
 ```
 
-Same shape as [Babric's](#the-measurement): eleven rows, with RCON inverted to a
+Same shape as [Babric's](#the-measurement): ten rows, with RCON inverted to a
 proven absence and the `preLaunch` row replaced by a platform pin. BTA's pin is
 worth one line more than Babric's, because it proves two things in one grep. The
 loader prints **BTA's** game version, not `b1.7.3`:
@@ -1334,7 +1346,7 @@ floor and from the Minecraft range:
   predicate cannot express *whichever fork this package happens to ship*, so the
   e2e leg pins the exact fork per version instead and drift is caught there —
   `bta-loader-version-drift`.
-- All four Fabric/Quilt eras declare the same Quilt Loader floor, `>=0.30.0`, and the same
+- All four Fabric/Quilt eras declare the same Quilt Loader floor, `>=0.30.1`, and the same
   Java floor as their Fabric counterpart — Quilt Loader imposes no additional
   JVM floor at any era.
 
@@ -1431,34 +1443,40 @@ at the same version; on Forge it was the only leg until
 
 ### Quilt below 1.18.2
 
-Quilt Loader never invokes the `ModInitializer` `main` entrypoint on dedicated
-servers below Minecraft 1.18.2 — silently, no crash, no exception. **The gap is
-cosmetic: it costs the startup banner and nothing else.**
+**Closed upstream.** Quilt Loader below `0.30.1` never invoked the
+`ModInitializer` `main` entrypoint on dedicated servers below Minecraft 1.18.2 —
+silently, no crash, no exception. The gap was cosmetic: it cost the startup
+banner and nothing else, because mixins are applied by SpongePowered Mixin
+independently of entrypoint invocation, and every behavioural assertion passed on
+every affected version — console, RCON, config-at-boot, player command included.
 
-`preLaunch` is a different call site, invoked by Knot before the game's main
-class loads, and it fires on every version including Quilt 1.14.4–1.18.1; mixins
-are applied by SpongePowered Mixin independently of entrypoint invocation. All
-twelve behavioural assertions pass on every affected version — console, RCON,
-config-at-boot, player command included — with the banner assertion inverted to
-expected-absent rather than skipped, so CI turns red the day upstream fixes it.
+The affected set was every release Quilt publishes a build for from `1.14.4` to
+`1.18.1` inclusive. **The boundary was `1.18.1`|`1.18.2`, not `1.17.1`|`1.18.2`.**
+It was recorded as the latter until the #84 sweep booted `1.18` and `1.18.1` for
+the first time (run 32578214596 and its predecessor 32576161823): both sat on the
+failing side. They had been inside the declared range and booted by nothing, which
+is the whole shape of Tier 3 — a claim nobody had measured turning out to be wrong
+once someone did. An earlier version of this page listed only `1.14.4`, `1.16.5`
+and `1.17.1`, then four versions; both were undercounts of the same kind.
 
-**The boundary is `1.18.1`|`1.18.2`, not `1.17.1`|`1.18.2`.** It was recorded as
-the latter until the #84 sweep booted `1.18` and `1.18.1` for the first time
-(run 32578214596 and its predecessor 32576161823): both sit on the failing side.
-They had been inside the declared range and booted by nothing, which is the
-whole shape of Tier 3 — a claim nobody had measured turning out to be wrong once
-someone did. The gate in `scripts/e2e-entrypoint.sh` is now
-`1.14|1.14.*|1.15|1.15.*|1.16|1.16.*|1.17|1.17.*|1.18|1.18.1` under
-`QUILT_ENTRYPOINT_GAP`.
+Filed as [QuiltMC/quilt-loader#500](https://github.com/QuiltMC/quilt-loader/issues/500)
+and fixed in quilt-loader **0.30.1** — *"[#500] Fixed server entrypoints not being
+invoked for `<1.18`"*. The banner assertion was inverted to expected-absent rather
+than skipped, so bumping the harness pin turned CI red on all four corners of the
+band at once:
 
-Quilt Loader publishes no build below `1.14.4`, so the affected set is every
-release from `1.14.4` to `1.18.1` inclusive; `1.15.2` is in the `mc114_java8`
-band that runs on every PR, and the rest boot on the deep sweep. An earlier
-version of this page listed only `1.14.4`, `1.16.5` and `1.17.1`, then four
-versions; both were undercounts of the same kind.
+```
+E2E 1.14.4 java8  FAIL quilt-entrypoint-gap-closed-update-docs
+E2E 1.16.5 java8  FAIL quilt-entrypoint-gap-closed-update-docs
+E2E 1.17.1 java17 FAIL quilt-entrypoint-gap-closed-update-docs
+E2E 1.18.1 java17 FAIL quilt-entrypoint-gap-closed-update-docs
+```
+
+The mod now declares `quilt_loader >=0.30.1` on all four eras, the harness pins
+0.30.1, and the inverted assertion and its `preLaunch` probe are both deleted.
 
 Full analysis: [Version Boundaries and Root Causes → Quilt: the pre-1.18.2 entrypoint gap](Version-Boundaries-And-Root-Causes#quilt-the-pre-1182-entrypoint-gap).
-The unfiled upstream bug report: [docs/quilt-entrypoint-gap-upstream.md](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/blob/main/docs/quilt-entrypoint-gap-upstream.md).
+The closed-out upstream report: [docs/quilt-entrypoint-gap-upstream.md](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/blob/main/docs/quilt-entrypoint-gap-upstream.md).
 
 ## Regenerating this page
 

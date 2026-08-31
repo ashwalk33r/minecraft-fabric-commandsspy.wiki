@@ -83,167 +83,163 @@ output jar.
 
 ## Quilt: the pre-1.18.2 entrypoint gap
 
-On Quilt Loader, `CommandsSpyFabric.onInitialize()` is **never invoked on
-dedicated servers below Minecraft 1.18.2** — silently, no crash, no exception.
-e2e-proven with quilt-loader 0.30.0: every release Quilt publishes a build for
-between 1.14.4 and 1.18.1 fails — 1.14.4, 1.15, 1.15.1, 1.15.2, 1.16, 1.16.1,
-1.16.2, 1.16.3, 1.16.4, 1.16.5, 1.17, 1.17.1, 1.18, 1.18.1; 1.18.2, 1.19.2,
-1.19.4, 1.20.2, 1.21.11 pass. The boundary read 1.17.1|1.18.2 until the #84
-sweep booted 1.18 and 1.18.1 for the first time (run 32578214596): both are on
-the failing side, and both pass every other assertion. All of them are booted on
-Quilt in CI and gap-gated there: `scripts/e2e-entrypoint.sh` matches
-`1.14*`/`1.15*`/`1.16*`/`1.17*`/`1.18`/`1.18.1`, and the versions come from
-`tools/gen_matrix.go`'s `mc114_java8` (1.14.4, 1.15.2, 1.16.5) and
-`mc114_java17` (1.17.1, 1.18.2) outputs, consumed by the `e2e 1.14-1.16 java 8
-(quilt)` and `e2e 1.17-1.18 java 17 (quilt)` jobs. The boundary is a Minecraft
-version, not a jar boundary — 1.17.1 and 1.18.2 are served by the same mc114
-jar and the same Java 17 floor.
+**Closed.** Filed as [QuiltMC/quilt-loader#500](https://github.com/QuiltMC/quilt-loader/issues/500)
+and fixed in quilt-loader **0.30.1** — *"[#500] Fixed server entrypoints not
+being invoked for `<1.18`"*. The mod now declares `quilt_loader >=0.30.1`
+(`gradle.properties`, all four eras) and the e2e harness pins 0.30.1
+(`scripts/e2e-run-one.sh`), so no accepted loader can still show the gap. This
+section is history; it is kept because the boundary it measured is the reason
+the floor is where it is.
 
-Command logging is unaffected: mixins are applied by SpongePowered Mixin
-independently of the loader's entrypoint invocation, so console, RCON and
-player command logging is asserted and passes on all four versions. The banner
-is **not**, however, the only thing lost. `CONFIG` and `BLACKLIST` are
-`static final` fields, initialised by class initialisation
-(`CommandsSpy.java:13-14`), and `init()` exists for no other reason than to
-touch the class at boot — its own javadoc says so (`CommandsSpy.java:16-23`),
-as does [the loader seam](#the-loader-seam-in-the-shared-core) above. Nothing
-else in the mod references `CommandsSpy`; the only other call sites anywhere
-are the four mixins' `handleCommand`. So with the entrypoint never invoked, the
-class is first initialised by the mixin's first `handleCommand` — by the first
-command any source executes. Two user-facing consequences follow:
+### What the defect was
 
-- **Config auto-creation moves from boot to the first executed command.**
-  `CommandsSpyConfig.load()` writes the file only on the does-not-exist path
-  (`CommandsSpyConfig.java:27-42`), and that path now runs at first command
-  rather than at startup. An admin who boots a Quilt 1.16.5 server, stops it,
-  and opens `config/commands-spy.json` to set a blacklist finds **no file**.
-  That contradicts MOD.md's "On startup, the config file will be created
-  automatically" — on a stock install, with no malformed input needed.
-- **A malformed config fails late and silently instead of at boot.** A JSON
-  syntax error leaves `load()` as an uncaught `JsonSyntaxException` (pinned by
-  `CommandsSpyConfigTest.malformedJsonThrowsOnLoad`), which at the `static
-  final` call site becomes an `ExceptionInInitializerError` thrown from inside
-  the mixin injection on the first command, and a `NoClassDefFoundError` on
-  every command after it. The server is up and looks healthy, command
-  execution is broken, and there was no boot-time signal. On every loader where
-  the entrypoint does fire, the same file is a clean, immediate boot failure.
+On Quilt Loader **below 0.30.1**, `CommandsSpyFabric.onInitialize()` was never
+invoked on dedicated servers below Minecraft 1.18.2 — silently, no crash, no
+exception. e2e-proven on quilt-loader 0.30.0: every release Quilt publishes a
+build for between 1.14.4 and 1.18.1 failed — 1.14.4, 1.15, 1.15.1, 1.15.2, 1.16,
+1.16.1, 1.16.2, 1.16.3, 1.16.4, 1.16.5, 1.17, 1.17.1, 1.18, 1.18.1; 1.18.2,
+1.19.2, 1.19.4, 1.20.2 and 1.21.11 passed. The boundary read 1.17.1|1.18.2 until
+the #84 sweep booted 1.18 and 1.18.1 for the first time (run 32578214596): both
+were on the failing side, and both passed every other assertion. The boundary was
+a Minecraft version, not a jar boundary — 1.17.1 and 1.18.2 are served by the
+same mc114 jar on the same Java 17 floor.
 
-Failing loud on a broken config is deliberate and stays that way: `blacklist`
-is a privacy control — MOD.md documents suppressing `tell`/`t` to keep player
+The declaration quilt-loader failed to honour was
+`quilt_loader.entrypoints.main` in `src/main/resources/quilt.mod.json`
+(`pl.m2x.commandsspy.CommandsSpyFabric`) — Quilt reads that file for this jar,
+not `fabric.mod.json`, so `fabric.mod.json`'s identical `main` entrypoint was
+not the one being skipped.
+
+Command logging was unaffected throughout: mixins are applied by SpongePowered
+Mixin independently of entrypoint invocation, so console, RCON and player
+command logging passed on every affected version. What the gap cost was the
+startup banner, and — until a `preLaunch` probe was added to pull the class up
+at boot — the timing of two things that hang off `CommandsSpy`'s class
+initialisation:
+
+- **Config auto-creation moved from boot to the first executed command.**
+  `CommandsSpyConfig.load()` writes the file only on the does-not-exist path, so
+  an admin who booted a Quilt 1.16.5 server, stopped it and opened
+  `config/commands-spy.json` to set a blacklist found **no file** — contradicting
+  MOD.md's "On startup, the config file will be created automatically".
+- **A malformed config failed late and silently instead of at boot.** A JSON
+  syntax error left `load()` throwing `JsonSyntaxException` (pinned by
+  `CommandsSpyConfigTest.malformedJsonThrowsOnLoad`), which at the `static final`
+  call site became an `ExceptionInInitializerError` from inside the mixin
+  injection on the first command, and `NoClassDefFoundError` on every command
+  after. The server looked healthy; command execution was broken.
+
+Failing loud on a broken config is deliberate and stays that way: `blacklist` is
+a privacy control — MOD.md documents suppressing `tell`/`t` to keep player
 conversations out of the log — so defaulting silently would resume logging
-exactly what an admin configured hidden. Only the *timing* of the failure moves
-here, and that is a property of the loader, not something the mod chooses.
+exactly what an admin configured hidden. Only the *timing* moved, and that was a
+property of the loader.
 
-The default e2e leg cannot see the first consequence. Its config assertion
-(`scripts/e2e-entrypoint.sh:396-405`) runs at the end of the run, after the
-console, unknown-command and RCON commands have already been sent, so on Quilt
-below 1.18.2 it passes because the first command created the file — not because
-boot did. The comment there cites MOD.md's "On startup" promise, but the check
-has never asserted the *startup* half of it, on any loader.
+### How it was closed
 
-The declaration quilt-loader fails to honour is `quilt_loader.entrypoints.main`
-in `src/main/resources/quilt.mod.json` (`pl.m2x.commandsspy.CommandsSpyFabric`)
-— Quilt reads that file for this jar, not `fabric.mod.json`, so
-`fabric.mod.json`'s identical `main` entrypoint is not the one being skipped.
+The harness pinned the loader version and the banner assertion was **inverted**
+on the affected band — CI failed the build if the banner ever appeared
+(`QUILT_ENTRYPOINT_GAP` / `quilt-entrypoint-gap-closed-update-docs`). Bumping the
+pin to 0.30.1 was therefore the moment the closure became visible, and all four
+corners of the band fired at once — both JVMs, both ends of the range:
 
-Upstream, not ours, and not fixable by choosing a different loader version:
-quilt-loader's `EntrypointPatch` bytecode-patches Minecraft's own main class to
-inject the entrypoint call, and its `EnvType.SERVER` path is byte-identical
-across every release from 0.23.0 to 0.30.1-beta.2 (only client/applet/
-pre-classic paths changed), and identical to Fabric Loader 0.19.2's — which
-works on these versions. Every in-patch failure mode throws loudly and none did,
-which is consistent with the hook being injected and `Hooks.startServer`
-reached — but that is an inference from an absence of errors, read from the
-source, with no artifact retained and no debugger attached. It does not rule the
-injected path out, and the measurement in "Why a Quilt-native entrypoint cannot
-close this gap" below is a reason to suspect it: `main` reaches its call site
-only through this injection, while `preLaunch` bypasses it entirely — and
-`preLaunch` is the stage that works. No upstream issue reports it
-(https://github.com/QuiltMC/quilt-loader/issues, searched for EntrypointPatch /
-entrypoint / legacy / 1.16 / 1.17 / onInitialize), and quilt-loader publishes no
-minimum-supported-Minecraft table.
+```
+E2E 1.14.4 java8  FAIL quilt-entrypoint-gap-closed-update-docs
+E2E 1.16.5 java8  FAIL quilt-entrypoint-gap-closed-update-docs
+E2E 1.17.1 java17 FAIL quilt-entrypoint-gap-closed-update-docs
+E2E 1.18.1 java17 FAIL quilt-entrypoint-gap-closed-update-docs
+```
 
-A bug report for quilt-loader, written to be pasted into QuiltMC's tracker, is
-kept at [docs/quilt-entrypoint-gap-upstream.md](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/blob/main/docs/quilt-entrypoint-gap-upstream.md).
-**It has not been filed.** Nothing has been sent to QuiltMC or to any
-maintainer; whether to file it is a human decision, and the file carries a
-pre-filing checklist because every fact in it goes stale.
+The 1.18.1 line is worth its own note: upstream's changelog says `<1.18`, but the
+band measured here ran to 1.18.1. The fix covers it.
 
-These versions stay in the Quilt e2e matrix with every functional assertion
-intact. `scripts/e2e-entrypoint.sh` asserts the banner **expected-absent** on
-`LOADER=quilt` below 1.18.2 (`QUILT_ENTRYPOINT_GAP`), so CI fails and tells us to
-update this section the day upstream fixes it. It separately asserts the preLaunch
-line **present** on every Fabric and Quilt leg (`prelaunch-entrypoint-not-invoked`,
-see below), under its own gate rather than `QUILT_ENTRYPOINT_GAP` — the two are
-independent upstream facts that only happen to share a version boundary today,
-and that flag's failure text tells whoever sees the `main` gap close to delete it.
+Upstream's fix was *"Fixed the minecraft jar added through the transform cache
+not overriding the original one, if the game provider needed to add one that was
+prefix-restricted"* — described on the issue as making `KnotClassDelegate`
+multi-URL aware. Note that this is **not** where the analysis below pointed:
+`EntrypointPatch` was a dead end, and so was the Fabric-typed-interface adapter
+suspicion. The measurements were sound; the diagnosis was not.
+
+The band's CI coverage was widened in the same change, because while the gap was
+open two of its versions were a blind spot: `1.18` and `1.18.1` sat inside the
+gap's `case` but only ever booted on a manual `workflow_dispatch`. They are now
+in `tools/gen_matrix.go`'s mc114 `sampled` list, so every version the gap ever
+covered — `1.14.4 1.15.2 1.16.5 1.17.1 1.18 1.18.1` and the first working
+version `1.18.2` — boots on Fabric and on Quilt on every pull request.
+
+A second contract came with it: `scripts/test-jar-routing.sh` now asserts that
+the `quilt_loader_range_*` floor declared for all four eras equals the
+`QUILT_LOADER_VERSION` the e2e harness boots. Nothing tied those two numbers
+together before, and the floor is only meaningful if CI actually exercises it.
+
+With the gap closed, `QUILT_ENTRYPOINT_GAP` and its inverted assertion are gone
+from `scripts/e2e-entrypoint.sh` — the banner is now asserted **present** on
+every loader and every version — and the `preLaunch` probe
+(`CommandsSpyFabricPreLaunch`) is deleted along with its `fabric.mod.json` and
+`quilt.mod.json` declarations, since `main` firing again restores
+config-creation-at-boot on its own. The full record, including the reproduction
+recipes, is at
+[docs/quilt-entrypoint-gap-upstream.md](https://github.com/ashwalk33r/minecraft-fabric-commandsspy/blob/main/docs/quilt-entrypoint-gap-upstream.md).
 
 ### The gap is specific to the `main` call site
 
-`preLaunch` is not affected. quilt-loader invokes the
+This was the sharpest evidence while the gap was open, and it is what the
+`preLaunch` probe existed to measure.
+
+`preLaunch` was never affected. quilt-loader invoked the
 `net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint` declared in
 `quilt.mod.json` below 1.18.2 — a different call site from the one the `main` gap
-lives on: Knot runs preLaunch before the game's main class is loaded, not from
+lived on: Knot runs preLaunch before the game's main class is loaded, not from
 the EntrypointPatch-injected `Hooks.startServer` path.
 
-Both stages were measured in the **same boot**, quilt-loader 0.30.0 on
-Minecraft 1.16.5: `CommandsSpy preLaunch: config loaded.` 25 seconds ahead of
+Both stages were measured in the **same boot**, quilt-loader 0.30.0 on Minecraft
+1.16.5: `CommandsSpy preLaunch: config loaded.` 25 seconds ahead of
 `Done (17.977s)!`, and the `main` banner never at all. The Fabric legs on the
-same versions are the control — without them a silent Quilt result could not be
+same versions were the control — without them a silent Quilt result could not be
 told apart from a broken class or a broken declaration, since Quilt reads
 `quilt.mod.json` and never falls back to `fabric.mod.json` for this jar.
 
-So on Quilt below 1.18.2 the class is initialised at boot after all, and both
-consequences listed above are the `main` entrypoint's, not the loader's:
-`config/commands-spy.json` is created at startup as MOD.md promises, and a
-malformed config fails at boot rather than on the first command. Only the
-banner itself is still missing. (The config file's boot-time creation is
-asserted; the malformed-config timing follows from the same class
-initialisation but is not separately measured.)
-
-The probe logs its own string precisely because `Loading CommandsSpy` is the
-expected-absent tripwire above — emitting that literal from a working preLaunch
-would report a closed upstream bug that has not closed.
+That is why, for the last stretch of the gap's life, the class *was* initialised
+at boot after all: `config/commands-spy.json` was created at startup as MOD.md
+promises, and a malformed config failed at boot rather than on the first command.
+The banner alone stayed missing. The probe logged its own distinct string
+precisely because `Loading CommandsSpy` was the expected-absent tripwire — a
+working preLaunch emitting that literal would have reported a closed upstream bug
+that had not closed.
 
 ### Why a Quilt-native entrypoint cannot close this gap
 
-Do not re-propose one. The jar already ships a native Quilt entrypoint
-declaration — `quilt.mod.json`'s `quilt_loader.entrypoints.main` names
-`CommandsSpyFabric` — and under quilt-loader 0.30.0, the version the e2e
-harness pins, that declaration is what the loader honours on every version
-where the banner *does* print: once the Quilt plugin returns a load option
-for a jar, the Fabric plugin is never consulted for it. The same class, the
-same `net.fabricmc.api.ModInitializer` interface and the same declaration
-are invoked on 1.18.2 and silently skipped on 1.17.1, out of the same mc114
-jar on the same Java 17 floor. Everything on the entrypoint side is constant
-across the boundary; only the Minecraft version changes, so nothing on the
-entrypoint side can be the cause.
+Kept because the reasoning outlived the bug: if a Quilt-only entrypoint is ever
+re-proposed for some other reason, this is why it does not help.
 
-Swapping to `org.quiltmc.loader.api.ModInitializer` is not merely useless, it
-is rejected outright, and it costs a great deal to try: one jar serves both
-loaders, so a Quilt superinterface on the shared entrypoint class becomes a
-`NoClassDefFoundError` under Fabric Loader, and avoiding that needs a
-Quilt-only class plus an `org.quiltmc:quilt-loader` dependency plus the Maven
-repository declaration `build.gradle`'s empty `repositories { }` block does not
-have — to restore one banner line on versions where every command is already
-logged. The defect sits upstream of entrypoint dispatch: the type of an object
-that is never dispatched to cannot decide whether the dispatch happens.
+The jar already ships a native Quilt entrypoint declaration —
+`quilt.mod.json`'s `quilt_loader.entrypoints.main` names `CommandsSpyFabric` —
+and that declaration is what the loader honours on every version where the
+banner prints: once the Quilt plugin returns a load option for a jar, the Fabric
+plugin is never consulted for it. The same class, the same
+`net.fabricmc.api.ModInitializer` interface and the same declaration were invoked
+on 1.18.2 and silently skipped on 1.17.1, out of the same mc114 jar on the same
+Java 17 floor. Everything on the entrypoint side was constant across the
+boundary; only the Minecraft version changed, so nothing on the entrypoint side
+could have been the cause — as upstream's actual fix, in the transform cache,
+confirmed.
+
+Swapping to `org.quiltmc.loader.api.ModInitializer` is not merely useless, it is
+rejected outright, and it costs a great deal to try: one jar serves both loaders,
+so a Quilt superinterface on the shared entrypoint class becomes a
+`NoClassDefFoundError` under Fabric Loader, and avoiding that needs a Quilt-only
+class plus an `org.quiltmc:quilt-loader` dependency plus the Maven repository
+declaration `build.gradle`'s empty `repositories { }` block does not have.
 
 Measured, not merely argued: declaring the same class under `quilt.mod.json`'s
 `pre_launch` stage crashes the server at boot on 1.16.5 with
 `LanguageAdapterException: ... cannot be cast to
 org.quiltmc.loader.api.entrypoint.PreLaunchEntrypoint`. quilt-loader's
 `QuiltLoaderImpl.invokePreLaunch` dispatches `pre_launch` against Quilt's own
-interface and `preLaunch` against Fabric's, and its `main`, `client` and
-`server` stages all require the Fabric types — so a Quilt-typed initializer
-under `main` would be rejected on every version, including the ones where the
-banner works today. The two stages also reach their call sites by different
-routes: `preLaunch` is invoked directly from `Knot.init`, while `main` is
-dispatched from `Hooks.startServer` — which is reached only through the
-`EntrypointPatch` bytecode injection into Minecraft's own main class. So a
-working `preLaunch` below 1.18.2 shows the entrypoint storage and language-adapter
-layers are sound there; it does not show that the patch fired or that
-`Hooks.startServer` was reached, and those remain the open suspects.
+interface and `preLaunch` against Fabric's, and its `main`, `client` and `server`
+stages all require the Fabric types — so a Quilt-typed initializer under `main`
+would be rejected on every version, including the ones where the banner always
+worked.
 
 ## NeoForge: one band jar on a different contract
 

@@ -197,32 +197,26 @@ the claim there. Comparing the two loaders' coverage ratios therefore compares
 two different questions; [Supported Versions](Supported-Versions#coverage-percentages-across-loaders-are-not-comparable)
 sets the numbers side by side and says why they do not divide.
 
-## Not a coverage gap: the Quilt banner below 1.18.2
-
-On Quilt Loader the mod's `main` entrypoint is never invoked on dedicated
-servers below Minecraft 1.18.2 — silently, no crash, no exception. **This costs
-the startup banner and nothing else.** Mixins are applied by SpongePowered
-Mixin independently of entrypoint invocation, and the `preLaunch` entrypoint is
-a separate call site that fires on every version, so console, RCON and player
-command logging all pass on every affected version.
-
-The affected set is every release from `1.14.4` to `1.18.1` that Quilt publishes
-a build for — four of them (`1.14.4`, `1.15.2`, `1.16.5`, `1.17.1`) in the
-pull-request sample and the rest on the deep sweep. The gate in
-`scripts/e2e-entrypoint.sh` is
-`1.14|1.14.*|1.15|1.15.*|1.16|1.16.*|1.17|1.17.*|1.18|1.18.1`; `1.18` and
-`1.18.1` joined it when the #84 sweep booted them for the first time and found
-the banner missing there too. Earlier revisions of this page listed three
-versions, omitting `1.15.2`; that was wrong, and `1.15.2` runs in the
-`mc114_java8` band on every pull request.
-
-The defect is upstream in quilt-loader's mod-loading pipeline, is not fixable
-by choosing a different loader version, and no upstream issue reports it. CI
-asserts the banner **expected-absent**, not skipped, so the day upstream fixes
-it CI fails and tells us to update this page. Full analysis:
-`docs/quilt-entrypoint-gap-upstream.md`.
-
 ## Resolved, kept here for the record
+
+**Quilt: the banner below 1.18.2.** On Quilt Loader below `0.30.1` the mod's
+`main` entrypoint was never invoked on dedicated servers below Minecraft
+1.18.2 — silently, no crash, no exception. It cost the startup banner and
+nothing else: mixins are applied by SpongePowered Mixin independently of
+entrypoint invocation, so console, RCON and player command logging passed on
+every affected version. The affected set was every release from `1.14.4` to
+`1.18.1` that Quilt publishes a build for.
+
+Filed as [QuiltMC/quilt-loader#500](https://github.com/QuiltMC/quilt-loader/issues/500),
+fixed in quilt-loader **0.30.1**. CI asserted the banner *expected-absent* rather
+than skipping it, so the bump to 0.30.1 turned the build red on all four corners
+of the band at once and said so by name. The mod now declares
+`quilt_loader >=0.30.1`, the harness pins 0.30.1 (and an offline contract in
+`scripts/test-jar-routing.sh` keeps those two numbers equal), and the inverted
+assertion is gone. `1.18` and `1.18.1` — the two versions of the band that used
+to boot only on a manual dispatch — joined the pull-request sample, so every
+version the gap ever covered is now Tier 1 on both loaders. Full record:
+[Version Boundaries and Root Causes → Quilt: the pre-1.18.2 entrypoint gap](Version-Boundaries-And-Root-Causes#quilt-the-pre-1182-entrypoint-gap).
 
 **Forge 1.16.4 — the JDK 8 ModLauncher wall.** Forge 35.x ships a pre-2022
 ModLauncher that links against the internal
